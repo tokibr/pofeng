@@ -1,0 +1,1631 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#F3F5F9" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232457F5'/%3E%3Cpath d='M7.5 22c5 0 7.6-2.6 9.6-6.2S21 9.8 24.5 9.8' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <title>破风 · 体育单招选校</title>
+  <style>
+/* 破风 · 视觉系统
+   浅色冷灰底 + 钴蓝品牌色；冲/稳/保 各有一个语义色，只用于标签、圆点和选中态。 */
+:root {
+  --bg: #f3f5f9;
+  --surface: #ffffff;
+  --surface-2: #f6f8fb;
+  --ink: #0f1a2e;
+  --ink-2: #4f5a6e;
+  --ink-3: #8a93a5;
+  --line: #e7eaf0;
+  --line-2: #eef1f5;
+
+  --brand: #2152f3;
+  --brand-ink: #1640c8;
+  --brand-soft: #ebf0ff;
+  --brand-deep: #1b2f8f;
+
+  --reach: #ef6a2f;
+  --reach-soft: #fff1e9;
+  --match: #2152f3;
+  --match-soft: #ebf0ff;
+  --safe: #0d9b6c;
+  --safe-soft: #e6f6ef;
+  --far: #9aa2b1;
+  --danger: #d93a3a;
+  --danger-soft: #fdeeee;
+
+  --r-lg: 22px;
+  --r-md: 16px;
+  --r-sm: 12px;
+  --shadow: 0 1px 2px rgba(15, 26, 46, .04), 0 6px 20px rgba(15, 26, 46, .05);
+  --shadow-up: 0 -1px 0 rgba(15, 26, 46, .04), 0 -8px 28px rgba(15, 26, 46, .06);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+
+  --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --num: "SF Pro Rounded", ui-rounded, "SF Pro Display", -apple-system, "DIN Alternate", "Helvetica Neue", var(--font);
+  --tabbar-h: 64px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--bg); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+body.modal-open { overflow: hidden; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; padding: 0; }
+h1, h2, h3, p { margin: 0; }
+.svg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 10px; }
+.num, strong, .score-box input { font-variant-numeric: tabular-nums; }
+
+/* ---------- 外壳 ---------- */
+.app { position: relative; max-width: 480px; min-height: 100vh; margin: 0 auto; background: var(--bg); }
+main { padding: 0 16px calc(var(--tabbar-h) + var(--safe-b) + 28px); }
+.page { display: none; }
+.page.active { display: block; animation: page-in .38s var(--ease) both; }
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.card { display: block; width: 100%; background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow); text-align: left; }
+.icon-btn { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--ink-2); transition: background .2s, transform .15s; }
+.icon-btn:hover { background: rgba(15, 26, 46, .05); }
+.icon-btn:active { transform: scale(.92); }
+.disclaimer { margin: 20px 8px 0; font-size: 12px; line-height: 1.6; color: var(--ink-3); text-align: center; }
+
+/* ---------- 首页 ---------- */
+[data-page="assess"] { position: relative; }
+.home-wash {
+  position: absolute; inset: 0 -16px auto; height: 360px; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(33, 82, 243, .16), transparent 60%),
+    radial-gradient(90% 70% at 0% 10%, rgba(120, 190, 255, .18), transparent 65%);
+}
+[data-page="assess"] > *:not(.home-wash) { position: relative; z-index: 1; }
+
+.brandbar { display: flex; align-items: center; justify-content: space-between; height: 64px; padding-top: env(safe-area-inset-top, 0px); }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: linear-gradient(145deg, #3b6bff, var(--brand) 55%, #1a3fd0); box-shadow: 0 4px 12px rgba(33, 82, 243, .3); }
+.brand-mark svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; }
+.brand-mark svg .thin { stroke-width: 2; opacity: .6; }
+.brand-name { font-size: 19px; font-weight: 700; letter-spacing: .04em; }
+.brand-sub { padding-left: 10px; border-left: 1px solid var(--line); font-size: 13px; color: var(--ink-3); }
+
+.hero { padding: 14px 4px 22px; }
+.hero-pill {
+  display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px 0 12px; margin-bottom: 16px;
+  border-radius: 999px; background: rgba(255, 255, 255, .78); box-shadow: 0 1px 2px rgba(15, 26, 46, .06);
+  font-size: 13px; color: var(--ink-2); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.hero-pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--reach); box-shadow: 0 0 0 0 rgba(239, 106, 47, .5); animation: ping 2.4s infinite; }
+.hero-pill b { color: var(--ink); font-weight: 600; }
+.hero-pill .icon { width: 14px; height: 14px; color: var(--ink-3); }
+@keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(239, 106, 47, .45); } 70%, 100% { box-shadow: 0 0 0 7px rgba(239, 106, 47, 0); } }
+.hero h1 { font-size: 30px; line-height: 1.28; font-weight: 700; letter-spacing: .01em; }
+.hero h1 span { color: var(--brand); }
+.hero p { margin-top: 10px; font-size: 15px; color: var(--ink-2); }
+
+.form-card { padding: 22px 18px 18px; }
+.field + .field, .score-grid + .field, .field + .score-grid { margin-top: 22px; }
+.field-label { display: block; margin-bottom: 10px; font-size: 14px; font-weight: 600; color: var(--ink); }
+
+.chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.chip { position: relative; }
+.chip input, .seg input { position: absolute; opacity: 0; pointer-events: none; }
+.chip span {
+  display: flex; align-items: center; justify-content: center; height: 40px; padding: 0 2px; border-radius: 12px; white-space: nowrap;
+  background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); font-size: 14px; color: var(--ink-2);
+  cursor: pointer; transition: background .2s, color .2s, box-shadow .2s, transform .15s; user-select: none;
+}
+.chip span:active { transform: scale(.96); }
+.chip input:checked + span { background: var(--ink); color: #fff; box-shadow: none; font-weight: 600; }
+.chip input:focus-visible + span, .seg input:focus-visible + span { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+.score-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 22px; }
+.score-box {
+  display: flex; align-items: baseline; gap: 4px; height: 64px; padding: 0 14px; border-radius: var(--r-md);
+  background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow .2s, background .2s;
+}
+.score-box:focus-within { background: #fff; box-shadow: inset 0 0 0 1.5px var(--brand), 0 0 0 4px rgba(33, 82, 243, .1); }
+.score-field.invalid .score-box { background: #fff; box-shadow: inset 0 0 0 1.5px var(--danger), 0 0 0 4px rgba(217, 58, 58, .08); }
+.score-field.invalid .score-box { animation: shake .32s; }
+@keyframes shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+.score-box input {
+  flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; padding: 0;
+  font-family: var(--num); font-size: 28px; font-weight: 600; letter-spacing: -.01em; color: var(--ink);
+  -moz-appearance: textfield; appearance: textfield;
+}
+.score-box input::-webkit-outer-spin-button, .score-box input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.score-box input::placeholder { font-family: var(--font); font-size: 15px; font-weight: 400; color: var(--ink-3); letter-spacing: 0; }
+.score-box em { font-style: normal; font-size: 13px; color: var(--ink-3); white-space: nowrap; }
+
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px; border-radius: 14px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
+.seg label { position: relative; }
+.seg span {
+  display: grid; place-items: center; height: 38px; border-radius: 10px; font-size: 14px; color: var(--ink-2);
+  cursor: pointer; transition: background .2s, color .2s, box-shadow .2s; user-select: none; white-space: nowrap;
+}
+.seg input:checked + span { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(15, 26, 46, .08), 0 2px 8px rgba(15, 26, 46, .06); }
+
+.preview {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; padding: 14px 16px;
+  border-radius: var(--r-md); background: var(--brand-soft);
+}
+.preview-copy span { display: block; font-size: 14px; font-weight: 600; color: var(--brand-deep); }
+.preview-copy small { display: block; margin-top: 2px; font-size: 12px; color: #5f6f9c; }
+.preview strong { font-family: var(--num); font-size: 30px; font-weight: 700; line-height: 1; color: var(--brand); letter-spacing: -.01em; transition: transform .25s var(--ease); }
+.preview strong.bump { transform: scale(1.06); }
+.preview.is-empty strong { color: #a9b6dc; }
+
+.form-error {
+  display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 10px 12px; border-radius: var(--r-sm);
+  background: var(--danger-soft); color: var(--danger); font-size: 13px; line-height: 1.45;
+}
+.form-error[hidden] { display: none; }
+.form-error .icon { width: 16px; height: 16px; }
+
+.btn-primary {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 56px; margin-top: 16px;
+  border-radius: var(--r-md); background: linear-gradient(180deg, #2f5ef8, var(--brand)); color: #fff; font-size: 17px; font-weight: 600;
+  box-shadow: 0 8px 20px rgba(33, 82, 243, .26), inset 0 1px 0 rgba(255, 255, 255, .18); transition: transform .15s, box-shadow .2s, filter .2s;
+}
+.btn-primary:hover { filter: brightness(1.04); }
+.btn-primary:active { transform: scale(.985); box-shadow: 0 4px 12px rgba(33, 82, 243, .24); }
+.btn-primary i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(255, 255, 255, .18); transition: transform .25s var(--ease); }
+.btn-primary:hover i { transform: translateX(3px); }
+.btn-primary .icon { width: 17px; height: 17px; stroke-width: 2.2; }
+.btn-primary.is-ghost { background: var(--brand-soft); color: var(--brand); box-shadow: none; }
+.btn-primary.is-full { background: var(--surface-2); color: var(--ink-3); box-shadow: inset 0 0 0 1px var(--line); }
+.btn-primary.is-full i { background: transparent; }
+.btn-primary.is-ghost i { background: rgba(33, 82, 243, .1); }
+
+.privacy { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 12px; font-size: 12px; color: var(--ink-3); }
+.privacy .icon { width: 14px; height: 14px; }
+.privacy.saved { color: var(--safe); }
+
+.last-result, .next-node { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 14px 16px; transition: transform .15s; }
+.last-result:active, .next-node:active { transform: scale(.99); }
+.last-result[hidden] { display: none; }
+.last-score { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--brand-soft); color: var(--brand); font-family: var(--num); font-size: 15px; font-weight: 700; }
+.node-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--reach-soft); color: var(--reach); }
+.node-copy, .last-copy { flex: 1; min-width: 0; }
+.node-copy small, .last-copy small { display: block; font-size: 12px; color: var(--ink-3); }
+.node-copy b, .last-copy b { display: block; margin-top: 1px; font-size: 15px; font-weight: 600; }
+.node-copy small, .node-copy b, .last-copy b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.node-date { flex: none; }
+.node-date { text-align: right; }
+.node-date b { display: block; font-family: var(--num); font-size: 15px; font-weight: 600; }
+.node-date small { display: block; font-size: 12px; color: var(--reach); }
+.node-arrow, .last-result > .icon { width: 16px; height: 16px; color: var(--ink-3); }
+
+/* ---------- 二级导航 ---------- */
+.navbar {
+  position: sticky; top: 0; z-index: 20; display: grid; grid-template-columns: 40px 1fr 40px; align-items: center;
+  height: 56px; margin: 0 -16px; padding: 0 8px; background: rgba(243, 245, 249, .86);
+  backdrop-filter: saturate(1.6) blur(14px); -webkit-backdrop-filter: saturate(1.6) blur(14px);
+}
+.navbar h2 { text-align: center; font-size: 17px; font-weight: 600; }
+
+/* ---------- 结果页 ---------- */
+.score-hero {
+  position: relative; overflow: hidden; margin-top: 4px; padding: 18px 20px 20px; border-radius: 24px; color: #fff;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(124, 170, 255, .45), transparent 55%),
+    linear-gradient(150deg, #2b5cf6 0%, #1d45dd 45%, #1a2f9a 100%);
+  box-shadow: 0 14px 32px rgba(29, 69, 221, .28);
+}
+.score-hero::after {
+  content: ""; position: absolute; right: -40px; bottom: -70px; width: 220px; height: 220px; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 0 0 28px rgba(255, 255, 255, .03), 0 0 0 56px rgba(255, 255, 255, .025); pointer-events: none;
+}
+.score-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: rgba(255, 255, 255, .8); }
+.score-hero-top button { display: inline-flex; align-items: center; gap: 2px; height: 28px; padding: 0 8px 0 12px; border-radius: 999px; background: rgba(255, 255, 255, .14); color: #fff; font-size: 13px; }
+.score-hero-top .icon { width: 14px; height: 14px; }
+.score-caption { display: block; margin-top: 18px; font-size: 14px; color: rgba(255, 255, 255, .82); }
+.score-big { display: flex; align-items: baseline; gap: 8px; margin-top: 2px; }
+.score-big strong { font-family: var(--num); font-size: 64px; font-weight: 700; line-height: 1.05; letter-spacing: -.02em; }
+.score-big small { font-size: 15px; color: rgba(255, 255, 255, .6); }
+.raw-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+.raw { padding: 12px 12px 10px; border-radius: 14px; background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+.raw-head { display: flex; align-items: baseline; gap: 4px; }
+.raw-head span { flex: 1; min-width: 0; white-space: nowrap; font-size: 13px; color: rgba(255, 255, 255, .78); }
+.raw-head b { font-family: var(--num); font-size: 20px; font-weight: 700; }
+.raw-head small { font-size: 12px; color: rgba(255, 255, 255, .55); }
+.raw-bar { height: 4px; margin: 10px 0 6px; border-radius: 4px; background: rgba(255, 255, 255, .16); overflow: hidden; }
+.raw-bar i { display: block; width: 0; height: 100%; border-radius: inherit; background: #fff; transition: width .9s var(--ease) .15s; }
+.raw > small { font-size: 12px; color: rgba(255, 255, 255, .6); }
+.formula { position: relative; z-index: 1; margin-top: 12px; font-size: 12px; color: rgba(255, 255, 255, .62); font-variant-numeric: tabular-nums; }
+
+.spread { margin-top: 12px; padding: 16px 18px 14px; }
+.card-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.card-title h3 { font-size: 15px; font-weight: 600; }
+.card-title small { font-size: 12px; color: var(--ink-3); }
+.spread-track { position: relative; height: 56px; margin-top: 10px; }
+.spread-track::before { content: ""; position: absolute; left: 0; right: 0; top: 36px; height: 6px; border-radius: 6px; background: linear-gradient(90deg, var(--safe-soft), var(--match-soft) 60%, var(--reach-soft)); }
+.spread-dot { position: absolute; top: 33px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(15, 26, 46, .2); opacity: 0; animation: dot-in .45s var(--ease) forwards; }
+@keyframes dot-in { from { opacity: 0; transform: translateY(-6px) scale(.6); } to { opacity: 1; transform: none; } }
+.spread-dot.reach { background: var(--reach); }
+.spread-dot.match { background: var(--match); }
+.spread-dot.safe { background: var(--safe); }
+.spread-dot.far { background: var(--far); }
+.spread-me { position: absolute; top: 0; bottom: 4px; width: 0; transition: left .7s var(--ease); }
+.spread-me::before { content: ""; position: absolute; left: -1px; top: 24px; bottom: 0; width: 2px; border-radius: 2px; background: var(--ink); }
+.spread-me span { position: absolute; top: 0; left: 50%; transform: translateX(-50%); padding: 2px 8px; border-radius: 8px; background: var(--ink); color: #fff; font-family: var(--num); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.spread-axis { display: flex; justify-content: space-between; margin-top: 4px; font-family: var(--num); font-size: 11px; color: var(--ink-3); }
+.spread-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line-2); font-size: 12px; color: var(--ink-2); }
+.spread-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.spread-legend i { width: 8px; height: 8px; border-radius: 50%; }
+
+.tier-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 20px; }
+.tier-tabs button {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; height: 56px; border-radius: var(--r-md);
+  background: var(--surface); box-shadow: var(--shadow); color: var(--ink-2); transition: background .2s, color .2s, transform .15s, box-shadow .2s;
+}
+.tier-tabs button:active { transform: scale(.97); }
+.tier-tabs b { font-size: 20px; font-weight: 700; }
+.tier-tabs span { font-size: 13px; color: var(--ink-3); }
+.tier-tabs em { font-style: normal; font-family: var(--num); font-weight: 600; }
+.tier-tabs .reach b { color: var(--reach); }
+.tier-tabs .match b { color: var(--match); }
+.tier-tabs .safe b { color: var(--safe); }
+.tier-tabs button.selected { color: #fff; }
+.tier-tabs button.selected b, .tier-tabs button.selected span { color: #fff; }
+.tier-tabs .reach.selected { background: var(--reach); box-shadow: 0 8px 18px rgba(239, 106, 47, .28); }
+.tier-tabs .match.selected { background: var(--match); box-shadow: 0 8px 18px rgba(33, 82, 243, .26); }
+.tier-tabs .safe.selected { background: var(--safe); box-shadow: 0 8px 18px rgba(13, 155, 108, .26); }
+.tier-hint { display: flex; align-items: center; gap: 6px; margin: 12px 4px 10px; font-size: 13px; color: var(--ink-2); }
+
+.list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.list > * { animation: rise .4s var(--ease) both; }
+.list > *:nth-child(2) { animation-delay: .04s; } .list > *:nth-child(3) { animation-delay: .08s; }
+.list > *:nth-child(4) { animation-delay: .12s; } .list > *:nth-child(n+5) { animation-delay: .16s; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+.school { padding: 16px; }
+.school-head { display: flex; align-items: center; gap: 12px; }
+.logo { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 13px; font-size: 17px; font-weight: 700; color: var(--brand-deep); background: linear-gradient(150deg, #eef2ff, #dfe7ff); }
+.logo.sport { color: #0b6b4c; background: linear-gradient(150deg, #e9f8f1, #d3f0e3); }
+.school-name { flex: 1; min-width: 0; }
+.school-name h3 { font-size: 16px; font-weight: 600; line-height: 1.35; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.school-name p { margin-top: 2px; font-size: 12px; color: var(--ink-3); }
+.tag-badge { display: inline-flex; align-items: center; height: 18px; padding: 0 5px; margin-left: 6px; font-weight: 500; border-radius: 5px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); font-size: 11px; color: var(--ink-2); vertical-align: 1px; }
+.tier { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 10px; font-size: 15px; font-weight: 700; }
+.tier.reach { background: var(--reach-soft); color: var(--reach); }
+.tier.match { background: var(--match-soft); color: var(--match); }
+.tier.safe { background: var(--safe-soft); color: var(--safe); }
+.tier.far { width: auto; padding: 0 8px; background: var(--surface-2); color: var(--ink-3); font-size: 12px; font-weight: 600; }
+
+.compare { display: grid; grid-template-columns: 1fr 1fr 1fr; margin-top: 14px; padding: 12px 0; border-radius: 14px; background: var(--surface-2); }
+.compare > div { padding: 0 12px; }
+.compare > div + div { border-left: 1px solid var(--line); }
+.compare span { display: block; font-size: 12px; color: var(--ink-3); }
+.compare b { display: block; margin-top: 2px; font-family: var(--num); font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
+.compare b small { margin-left: 2px; font-family: var(--font); font-size: 12px; font-weight: 400; color: var(--ink-3); }
+.pos { color: var(--safe); }
+.neg { color: var(--reach); }
+
+.school-foot { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.risk { display: flex; align-items: center; gap: 5px; flex: 1; min-width: 0; font-size: 12px; color: var(--ink-3); }
+.risk .icon { width: 14px; height: 14px; }
+.risk span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.btn-sm { display: inline-flex; align-items: center; justify-content: center; gap: 4px; flex: none; height: 34px; padding: 0 12px; border-radius: 10px; font-size: 13px; font-weight: 600; transition: background .2s, color .2s, transform .15s; }
+.btn-sm:active { transform: scale(.95); }
+.btn-sm .icon { width: 15px; height: 15px; stroke-width: 2; }
+.btn-sm.ghost { color: var(--ink-2); background: var(--surface-2); }
+.btn-sm.add { color: var(--brand); background: var(--brand-soft); }
+.btn-sm.added { color: var(--safe); background: var(--safe-soft); }
+
+.far-note { margin: 12px 4px 0; padding: 10px 12px; border-radius: var(--r-sm); background: rgba(15, 26, 46, .035); font-size: 12px; color: var(--ink-2); }
+.far-note[hidden] { display: none; }
+.result-note { margin: 12px 0 0; }
+.result-note[hidden], .ineligible[hidden] { display: none; }
+.ineligible { margin-top: 12px; padding: 16px 18px 6px; }
+.bad-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; width: 100%; padding: 11px 0; text-align: left; }
+.bad-row + .bad-row { box-shadow: inset 0 1px 0 var(--line-2); }
+.bad-row:first-of-type { margin-top: 6px; }
+.bad-row b { font-size: 14px; font-weight: 600; }
+.bad-row small { grid-column: 1; font-size: 12px; color: var(--reach); }
+.bad-row .icon { grid-column: 2; grid-row: 1 / span 2; width: 16px; height: 16px; color: var(--ink-3); }
+.result-foot { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 22px; font-size: 13px; color: var(--ink-3); }
+.result-foot button { display: inline-flex; align-items: center; gap: 4px; color: var(--brand); font-weight: 600; }
+.result-foot .icon { width: 15px; height: 15px; }
+
+/* ---------- 空状态 ---------- */
+.empty { display: grid; justify-items: center; gap: 6px; padding: 32px 20px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow); text-align: center; }
+.empty-icon { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 6px; border-radius: 16px; background: var(--surface-2); color: var(--ink-3); }
+.empty-icon .icon { width: 24px; height: 24px; }
+.empty b { font-size: 15px; font-weight: 600; }
+.empty small { font-size: 13px; color: var(--ink-3); }
+.empty .btn-sm { margin-top: 10px; }
+
+/* ---------- 院校库 / 我的 标题 ---------- */
+.page-title { padding: 22px 4px 16px; padding-top: calc(22px + env(safe-area-inset-top, 0px)); }
+.page-title h2 { font-size: 26px; font-weight: 700; letter-spacing: .01em; }
+.page-title p { margin-top: 4px; font-size: 14px; color: var(--ink-3); }
+
+.tools { position: sticky; top: 0; z-index: 10; margin: 0 -16px; padding: 8px 16px 12px; background: rgba(243, 245, 249, .9); backdrop-filter: saturate(1.6) blur(14px); -webkit-backdrop-filter: saturate(1.6) blur(14px); }
+.search { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 8px 0 14px; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); transition: box-shadow .2s; }
+.search:focus-within { box-shadow: 0 0 0 1.5px var(--brand), 0 0 0 5px rgba(33, 82, 243, .1); }
+.search > .icon { color: var(--ink-3); }
+.search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; font-size: 15px; }
+.search input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.search input::placeholder { color: var(--ink-3); }
+.search button { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--surface-2); color: var(--ink-3); }
+.search button[hidden] { display: none; }
+.search button .icon { width: 15px; height: 15px; }
+.filters { display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; scrollbar-width: none; }
+.filters::-webkit-scrollbar { display: none; }
+.filter { flex: none; height: 34px; padding: 0 14px; border-radius: 999px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); font-size: 14px; color: var(--ink-2); transition: background .2s, color .2s; }
+.filter.active { background: var(--ink); color: #fff; box-shadow: none; font-weight: 600; }
+.list-caption { display: flex; justify-content: space-between; margin: 4px 4px 10px; font-size: 12px; color: var(--ink-3); }
+
+.rows { overflow: hidden; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow); animation: rise .35s var(--ease) both; }
+.rows.is-empty { overflow: visible; background: none; box-shadow: none; }
+.row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; text-align: left; transition: background .15s; }
+.row + .row { box-shadow: inset 0 1px 0 var(--line-2); }
+.row:active { background: var(--surface-2); }
+.row .school-name h3 { font-size: 15px; }
+.row.is-off .school-name, .row.is-off .row-line, .row.is-off .logo { opacity: .5; }
+#schoolDataTag.verified { color: var(--safe); font-weight: 600; }
+.row-line { flex: none; text-align: right; }
+.row-line b { display: block; font-family: var(--num); font-size: 18px; font-weight: 700; line-height: 1.2; }
+.row-line small { display: block; font-size: 11px; color: var(--ink-3); }
+.row-line small.pos, .row-line small.neg { font-family: var(--num); font-weight: 600; font-size: 12px; }
+.row-line small.pos { color: var(--safe); }
+.row-line small.neg { color: var(--reach); }
+.row-mark { display: grid; place-items: center; flex: none; width: 34px; height: 34px; margin-right: -6px; border-radius: 50%; color: var(--ink-3); transition: background .2s, color .2s; }
+.row-mark:hover { background: var(--surface-2); }
+.row-mark.on { color: var(--brand); }
+.row-mark.on .icon { fill: currentColor; }
+mark { background: rgba(33, 82, 243, .12); color: var(--brand-ink); border-radius: 3px; padding: 0 1px; }
+
+/* ---------- 我的 ---------- */
+.profile { display: flex; align-items: center; gap: 14px; padding: 18px; }
+.avatar { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 18px; background: linear-gradient(150deg, #3b6bff, var(--brand) 55%, #1a3fd0); color: #fff; font-size: 20px; font-weight: 700; }
+.avatar .icon { width: 26px; height: 26px; }
+.profile-copy { flex: 1; min-width: 0; }
+.profile-copy b { display: block; font-size: 17px; font-weight: 600; }
+.profile-copy small { display: block; margin-top: 2px; font-size: 13px; color: var(--ink-3); }
+.profile-stats { display: grid; grid-template-columns: repeat(3, 1fr); margin: 16px -2px 0; padding-top: 14px; border-top: 1px solid var(--line-2); }
+.profile-stats div + div { border-left: 1px solid var(--line-2); padding-left: 14px; }
+.profile-stats span { display: block; font-size: 12px; color: var(--ink-3); }
+.profile-stats b { display: block; font-family: var(--num); font-size: 20px; font-weight: 700; }
+.profile-stats b.accent { color: var(--brand); }
+.profile.has-stats { display: block; }
+.profile-row { display: flex; align-items: center; gap: 14px; }
+
+.section-head { display: flex; align-items: baseline; justify-content: space-between; margin: 26px 4px 10px; }
+.section-head h3 { font-size: 17px; font-weight: 600; }
+.section-head span { font-family: var(--num); font-size: 13px; color: var(--ink-3); }
+.section-head .v2 { padding: 2px 8px; border-radius: 6px; background: var(--brand-soft); color: var(--brand); font-family: var(--font); font-size: 12px; font-weight: 600; }
+
+.wish-slots { display: grid; gap: 10px; }
+.slot { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow); animation: rise .35s var(--ease) both; }
+.slot-no { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 8px; background: var(--ink); color: #fff; font-family: var(--num); font-size: 13px; font-weight: 700; }
+.slot-body { flex: 1; min-width: 0; }
+.slot-body small { display: block; font-size: 12px; color: var(--ink-3); }
+.slot-body b { display: block; font-size: 15px; font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.slot .tier { width: 28px; height: 28px; font-size: 13px; border-radius: 8px; }
+.slot-remove { flex: none; height: 30px; padding: 0 10px; border-radius: 8px; background: var(--surface-2); color: var(--ink-2); font-size: 13px; }
+.slot-remove:hover { color: var(--danger); background: var(--danger-soft); }
+.slot.open { width: 100%; background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); border: 0; text-align: left; transition: background .2s; }
+.slot.open:hover { background: rgba(255, 255, 255, .6); }
+.slot.open .slot-no { background: transparent; color: var(--ink-3); box-shadow: inset 0 0 0 1.5px var(--line); }
+.slot.open .slot-body b { color: var(--ink-3); font-weight: 400; }
+.slot.open > .icon { width: 18px; height: 18px; color: var(--brand); }
+.footnote { margin: 10px 4px 0; font-size: 12px; color: var(--ink-3); }
+
+.cert-card {
+  position: relative; display: block; width: 100%; overflow: hidden; padding: 18px; border-radius: var(--r-lg); color: #fff; text-align: left;
+  background:
+    radial-gradient(100% 80% at 100% 0%, rgba(98, 140, 255, .55), transparent 60%),
+    radial-gradient(80% 70% at 0% 100%, rgba(255, 168, 120, .22), transparent 65%),
+    linear-gradient(145deg, #18254d, #0f1834);
+  box-shadow: 0 12px 28px rgba(15, 24, 52, .22); transition: transform .2s var(--ease);
+}
+.cert-card:active { transform: scale(.99); }
+.cert-card::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 14px); pointer-events: none; }
+.cert-top { position: relative; display: flex; justify-content: space-between; font-size: 12px; color: rgba(255, 255, 255, .7); letter-spacing: .06em; }
+.cert-state { padding: 1px 8px; border-radius: 999px; background: rgba(255, 255, 255, .12); letter-spacing: 0; }
+.cert-main { position: relative; display: flex; align-items: center; gap: 14px; margin-top: 18px; }
+.cert-badge { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: linear-gradient(150deg, #ffd9a8, #f4a261); color: #5a3412; box-shadow: 0 6px 16px rgba(244, 162, 97, .35); }
+.cert-badge .icon { width: 28px; height: 28px; stroke-width: 1.9; }
+.cert-main small { display: block; font-size: 12px; color: rgba(255, 255, 255, .65); }
+.cert-main b { display: block; font-size: 22px; font-weight: 700; letter-spacing: .04em; }
+.cert-chips { position: relative; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.cert-chips i { padding: 3px 10px; border-radius: 999px; background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); font-style: normal; font-size: 12px; color: rgba(255, 255, 255, .85); }
+.cert-foot { position: relative; display: flex; align-items: center; justify-content: space-between; margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .12); font-size: 12px; color: rgba(255, 255, 255, .62); }
+.cert-foot span { display: inline-flex; align-items: center; gap: 2px; color: #fff; font-weight: 600; }
+.cert-foot .icon { width: 14px; height: 14px; }
+
+.menu { margin-top: 14px; overflow: hidden; }
+.menu button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; text-align: left; transition: background .15s; }
+.menu button + button { box-shadow: inset 0 1px 0 var(--line-2); }
+.menu button:active { background: var(--surface-2); }
+.menu-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: var(--surface-2); color: var(--ink-2); }
+.menu-copy { flex: 1; }
+.menu-copy b { display: block; font-size: 15px; font-weight: 500; }
+.menu-copy small { display: block; font-size: 12px; color: var(--ink-3); }
+.chev { width: 16px; height: 16px; color: var(--ink-3); }
+
+/* ---------- 底部导航 ---------- */
+.tabbar {
+  position: fixed; left: 50%; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(3, 1fr);
+  width: 100%; max-width: 480px; height: calc(var(--tabbar-h) + var(--safe-b)); padding-bottom: var(--safe-b);
+  transform: translateX(-50%); background: rgba(255, 255, 255, .9); box-shadow: var(--shadow-up);
+  backdrop-filter: saturate(1.8) blur(18px); -webkit-backdrop-filter: saturate(1.8) blur(18px);
+}
+.tab { position: relative; display: grid; place-content: center; justify-items: center; gap: 3px; color: var(--ink-3); transition: color .2s; }
+.tab .icon { width: 24px; height: 24px; transition: transform .25s var(--ease); }
+.tab b { font-size: 11px; font-weight: 500; }
+.tab.active { color: var(--brand); }
+.tab.active b { font-weight: 600; }
+.tab.active .icon { transform: translateY(-1px); stroke-width: 2; }
+.tab:active .icon { transform: scale(.9); }
+body.on-result .tab[data-go="assess"] { color: var(--brand); }
+
+/* ---------- 底部弹层 ---------- */
+.sheet-backdrop { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center; background: rgba(10, 16, 30, .38); animation: fade .25s ease both; }
+.sheet-backdrop[hidden] { display: none; }
+.sheet-backdrop.closing { animation: fade-out .22s ease both; }
+.sheet-backdrop.closing .sheet { animation: sheet-out .22s ease both; }
+@keyframes fade { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+.sheet {
+  position: relative; width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto; padding: 10px 20px calc(20px + var(--safe-b));
+  border-radius: 26px 26px 0 0; background: var(--surface); animation: sheet-in .38s var(--ease) both; overscroll-behavior: contain;
+}
+@keyframes sheet-in { from { transform: translateY(100%); } }
+@keyframes sheet-out { to { transform: translateY(40px); opacity: 0; } }
+.grabber { display: block; width: 36px; height: 5px; margin: 0 auto 14px; border-radius: 5px; background: var(--line); }
+.sheet-close { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--surface-2); color: var(--ink-2); }
+.sheet-close .icon { width: 17px; height: 17px; }
+.sheet-kicker { display: block; font-size: 13px; color: var(--ink-3); }
+.sheet h3 { margin-top: 4px; padding-right: 36px; font-size: 22px; font-weight: 700; line-height: 1.35; }
+.sheet > div > p, .sheet-lead { margin-top: 8px; font-size: 14px; line-height: 1.7; color: var(--ink-2); }
+.sheet-head { display: flex; align-items: center; gap: 12px; padding-right: 40px; }
+.sheet-head .logo { width: 48px; height: 48px; font-size: 19px; border-radius: 15px; }
+.sheet-head h3 { margin: 0; padding: 0; font-size: 20px; }
+.sheet-head p { margin-top: 2px; font-size: 13px; color: var(--ink-3); }
+
+.kv { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 18px; padding: 14px 0; border-radius: var(--r-md); background: var(--surface-2); }
+.kv > div { padding: 0 14px; }
+.kv > div + div { border-left: 1px solid var(--line); }
+.kv span { display: block; font-size: 12px; color: var(--ink-3); }
+.kv b { display: block; margin-top: 2px; font-family: var(--num); font-size: 20px; font-weight: 700; }
+.kv b small { font-family: var(--font); font-size: 12px; font-weight: 400; color: var(--ink-3); margin-left: 2px; }
+
+.info-list { margin-top: 14px; }
+.info-item { display: flex; gap: 14px; padding: 13px 0; border-bottom: 1px solid var(--line-2); font-size: 14px; }
+.info-item:last-child { border-bottom: 0; }
+.info-item > span { flex: none; width: 64px; color: var(--ink-3); }
+.info-item > div { flex: 1; min-width: 0; color: var(--ink); line-height: 1.6; }
+.info-item small { display: block; font-size: 12px; color: var(--ink-3); }
+.sport-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.sport-tags i { padding: 1px 9px; border-radius: 7px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); font-style: normal; font-size: 13px; color: var(--ink-2); }
+.sport-tags i.mine { background: var(--brand-soft); color: var(--brand); box-shadow: none; font-weight: 600; }
+.note { display: flex; gap: 8px; margin-top: 14px; padding: 12px 14px; border-radius: var(--r-sm); background: #fff8ec; color: #8a5a12; font-size: 13px; line-height: 1.6; }
+.note .icon { width: 16px; height: 16px; margin-top: 2px; }
+.note.blue { background: var(--brand-soft); color: var(--brand-deep); }
+.note .icon { flex: none; }
+.hist { display: grid; gap: 4px; margin-bottom: 4px; }
+.hist-row { display: flex; align-items: baseline; gap: 12px; font-family: var(--num); }
+.hist-row b { width: 38px; font-weight: 600; color: var(--ink-2); }
+.hist-row span { font-weight: 600; }
+.hist-row span small { display: inline; margin-right: 3px; font-family: var(--font); font-weight: 400; }
+.hist-row em { font-style: normal; font-size: 13px; color: var(--ink-3); }
+.info-item small.li { position: relative; padding-left: 10px; }
+.info-item small.li::before { content: ''; position: absolute; left: 0; top: .72em; width: 4px; height: 4px; border-radius: 50%; background: var(--ink-3); }
+.src-links { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.src-links a { color: var(--brand); font-size: 13px; text-decoration: underline; text-decoration-color: rgba(36, 87, 245, .3); text-underline-offset: 3px; }
+.sheet .btn-primary { margin-top: 18px; }
+.sheet-tip { margin-top: 10px; text-align: center; font-size: 12px; color: var(--ink-3); }
+
+.bullets { margin: 14px 0 0; padding: 0; list-style: none; }
+.bullets li { position: relative; padding: 8px 0 8px 18px; font-size: 14px; line-height: 1.65; color: var(--ink-2); }
+.bullets li::before { content: ""; position: absolute; left: 2px; top: 17px; width: 6px; height: 6px; border-radius: 50%; background: var(--brand); }
+
+.cert-groups { display: grid; gap: 10px; margin-top: 16px; }
+.cert-group { padding: 14px; border-radius: var(--r-md); background: var(--surface-2); }
+.cert-group b { display: block; font-size: 14px; font-weight: 600; }
+.cert-group p { margin-top: 6px; font-size: 13px; line-height: 1.65; color: var(--ink-2); }
+.cert-group .sport-tags { margin-top: 8px; }
+
+.timeline { position: relative; margin-top: 18px; padding-left: 4px; }
+.tl { position: relative; display: flex; gap: 14px; padding-bottom: 18px; }
+.tl:last-child { padding-bottom: 0; }
+.tl::before { content: ""; position: absolute; left: 7px; top: 20px; bottom: 0; width: 2px; background: var(--line); }
+.tl:last-child::before { display: none; }
+.tl-dot { position: relative; z-index: 1; flex: none; width: 16px; height: 16px; margin-top: 3px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 2px var(--line); }
+.tl.now .tl-dot { box-shadow: inset 0 0 0 5px var(--reach); }
+.tl.next .tl-dot { box-shadow: inset 0 0 0 5px var(--brand); }
+.tl.done .tl-dot { background: var(--line); box-shadow: none; }
+.tl-body { flex: 1; padding: 0 0 2px; }
+.tl-body b { display: block; font-size: 15px; font-weight: 600; }
+.tl-body span { display: block; margin-top: 1px; font-family: var(--num); font-size: 13px; color: var(--ink-3); }
+.tl.done .tl-body b { color: var(--ink-3); }
+.tl-badge { align-self: flex-start; flex: none; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; background: var(--surface-2); color: var(--ink-3); }
+.tl.next .tl-badge { background: var(--brand-soft); color: var(--brand); }
+.tl.now .tl-badge { background: var(--reach-soft); color: var(--reach); }
+
+/* ---------- 轻提示 ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: calc(var(--tabbar-h) + var(--safe-b) + 16px); z-index: 60; display: flex; align-items: center; gap: 8px;
+  max-width: calc(100% - 48px); padding: 11px 16px; border-radius: 14px; background: rgba(15, 26, 46, .92); color: #fff; font-size: 14px;
+  box-shadow: 0 10px 28px rgba(15, 26, 46, .22); opacity: 0; pointer-events: none; transform: translate(-50%, 12px) scale(.98);
+  transition: opacity .22s, transform .3s var(--ease);
+}
+body.modal-open .toast { bottom: auto; top: calc(16px + env(safe-area-inset-top, 0px)); transform: translate(-50%, -12px) scale(.98); }
+.toast.show, body.modal-open .toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.toast .icon { width: 17px; height: 17px; color: #7ee2b8; stroke-width: 2.2; }
+.toast.warn .icon { color: #ffb38a; }
+
+/* ---------- 尺寸适配 ---------- */
+@media (max-width: 359px) {
+  main { padding-left: 12px; padding-right: 12px; }
+  .hero h1 { font-size: 26px; }
+  .score-box input { font-size: 24px; }
+  .seg span { font-size: 13px; }
+  .score-big strong { font-size: 54px; }
+  .compare b { font-size: 17px; }
+  .raw { padding: 10px; }
+  .raw-head b { font-size: 18px; }
+  .raw-head small { display: none; }
+  .brand-sub { display: none; }
+  .navbar, .tools { margin-left: -12px; margin-right: -12px; }
+  .tools { padding-left: 12px; padding-right: 12px; }
+  .node-icon, .last-score { width: 42px; height: 42px; }
+  .compare > div { padding: 0 10px; }
+  .btn-sm { padding: 0 10px; }
+  .risk { display: none; }
+  .school-foot { justify-content: flex-end; }
+}
+@media (min-width: 481px) {
+  body { background: #e9edf4; }
+  .app { box-shadow: 0 0 0 1px rgba(15, 26, 46, .04), 0 20px 60px rgba(15, 26, 46, .08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+</style>
+</head>
+<body>
+  <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1v-8.5Z"/></symbol>
+    <symbol id="i-school" viewBox="0 0 24 24"><path d="m3 9 9-5 9 5-9 5-9-5Z"/><path d="M7 11.3V16c1.4 1.4 3 2 5 2s3.6-.6 5-2v-4.7M21 9v5"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.8 20c.7-3.9 3.3-6 7.2-6s6.5 2.1 7.2 6"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.2 19.5 6v5.8c0 4.5-3 7.6-7.5 9-4.5-1.4-7.5-4.5-7.5-9V6L12 3.2Z"/><path d="m8.8 12 2.2 2.2 4.4-4.6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4.5 19.5 5.3 15 15.8 4.5l3.7 3.7L9 18.7l-4.5.8ZM13.5 6.8l3.7 3.7"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M8 11.5H6.5a1.5 1.5 0 0 0-1.5 1.5v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13a1.5 1.5 0 0 0-1.5-1.5H16"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5.5 12.5 4 4 9-9.5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6.5 4.5A1.5 1.5 0 0 1 8 3h8a1.5 1.5 0 0 1 1.5 1.5V21L12 17.2 6.5 21V4.5Z"/></symbol>
+  </svg>
+
+  <div class="app">
+    <main id="app">
+      <!-- 选校首页 -->
+      <section class="page active" data-page="assess">
+        <div class="home-wash" aria-hidden="true"></div>
+        <header class="brandbar">
+          <div class="brand">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 32 32"><path d="M7.5 22c5 0 7.6-2.6 9.6-6.2S21 9.8 24.5 9.8" /><path d="M7.5 15.6c2.6 0 4.2-.9 5.4-2.4" class="thin" /></svg>
+            </span>
+            <span class="brand-name">破风</span>
+            <span class="brand-sub">体育单招选校</span>
+          </div>
+          <button class="icon-btn" id="openNotice" type="button" aria-label="使用说明"><svg class="icon"><use href="#i-info"/></svg></button>
+        </header>
+
+        <div class="hero">
+          <button class="hero-pill" type="button" data-action="timeline"><i></i><span id="heroCountdown">2027 体育单招</span><svg class="icon"><use href="#i-right"/></svg></button>
+          <h1>填好分数，<br /><span>看看哪些学校适合你</span></h1>
+          <p>按单招规则算综合分，给你冲、稳、保院校参考。</p>
+        </div>
+
+        <form class="card form-card" id="assessForm" novalidate>
+          <div class="field">
+            <span class="field-label" id="sportLabel">体育专项</span>
+            <div class="chips" role="radiogroup" aria-labelledby="sportLabel">
+              <label class="chip"><input type="radio" name="sport" value="badminton" checked /><span>羽毛球</span></label>
+              <label class="chip"><input type="radio" name="sport" value="track" /><span>田径</span></label>
+              <label class="chip"><input type="radio" name="sport" value="football" /><span>足球</span></label>
+              <label class="chip"><input type="radio" name="sport" value="basketball" /><span>篮球</span></label>
+              <label class="chip"><input type="radio" name="sport" value="wushu" /><span>武术套路</span></label>
+              <label class="chip"><input type="radio" name="sport" value="volleyball" /><span>排球</span></label>
+            </div>
+          </div>
+
+          <div class="score-grid">
+            <label class="score-field" id="cultureField" for="culture">
+              <span class="field-label">文化分</span>
+              <span class="score-box"><input id="culture" name="culture" type="number" min="0" max="600" step="1" inputmode="numeric" placeholder="输入" autocomplete="off" /><em>/ 600</em></span>
+            </label>
+            <label class="score-field" id="sportScoreField" for="sportScore">
+              <span class="field-label">专项分</span>
+              <span class="score-box"><input id="sportScore" name="sportScore" type="number" min="0" max="100" step="0.01" inputmode="decimal" placeholder="输入" autocomplete="off" /><em>/ 100</em></span>
+            </label>
+          </div>
+
+          <div class="field">
+            <span class="field-label" id="levelLabel">运动等级</span>
+            <div class="seg" role="radiogroup" aria-labelledby="levelLabel">
+              <label><input type="radio" name="level" value="L2" checked /><span>二级运动员</span></label>
+              <label><input type="radio" name="level" value="L1" /><span>一级运动员</span></label>
+              <label><input type="radio" name="level" value="MASTER" /><span>运动健将</span></label>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-label" id="genderLabel">性别</span>
+            <div class="seg" role="radiogroup" aria-labelledby="genderLabel">
+              <label><input type="radio" name="gender" value="male" /><span>男</span></label>
+              <label><input type="radio" name="gender" value="female" /><span>女</span></label>
+              <label><input type="radio" name="gender" value="any" checked /><span>全选</span></label>
+            </div>
+          </div>
+
+          <div class="preview is-empty" id="preview" aria-live="polite">
+            <div class="preview-copy"><span>预估综合分</span><small id="previewHint">文化 ÷ 6 × 30% + 专项 × 70%</small></div>
+            <strong id="previewScore">—</strong>
+          </div>
+
+          <p class="form-error" id="formError" role="alert" hidden></p>
+
+          <button class="btn-primary" type="submit"><span>生成选校参考</span><i><svg class="icon"><use href="#i-arrow"/></svg></i></button>
+          <p class="privacy"><svg class="icon"><use href="#i-lock"/></svg><span id="saveState">分数只保存在这台设备上，不会上传</span></p>
+        </form>
+
+        <button class="card last-result" id="lastResult" type="button" hidden></button>
+
+        <button class="card next-node" type="button" data-action="timeline">
+          <span class="node-icon"><svg class="icon"><use href="#i-calendar"/></svg></span>
+          <span class="node-copy"><small>下一个报考节点</small><b id="nextNodeTitle">夏季项目注册</b></span>
+          <span class="node-date"><b id="nextNodeRange">02.01 – 03.07</b><small id="nextNodeDays">2027</small></span>
+          <svg class="icon node-arrow"><use href="#i-right"/></svg>
+        </button>
+
+        <p class="disclaimer">羽毛球院校数据已按各校 2024—2026 年简章和录取公示核对；其他项目为演示数据。真实填报请以官方简章为准。</p>
+      </section>
+
+      <!-- 结果页 -->
+      <section class="page" data-page="result">
+        <header class="navbar">
+          <button class="icon-btn" type="button" data-go="assess" aria-label="返回选校首页"><svg class="icon"><use href="#i-left"/></svg></button>
+          <h2>选校参考</h2>
+          <button class="icon-btn" type="button" id="shareResult" aria-label="分享结果"><svg class="icon"><use href="#i-share"/></svg></button>
+        </header>
+
+        <div class="score-hero" id="scoreHero">
+          <div class="score-hero-top"><span id="resultProfile">田径 · 二级运动员 · 不限</span><button type="button" data-go="assess">修改<svg class="icon"><use href="#i-right"/></svg></button></div>
+          <span class="score-caption">我的综合分</span>
+          <div class="score-big"><strong id="compositeScore">—</strong><small>/ 100</small></div>
+          <div class="raw-grid">
+            <div class="raw"><div class="raw-head"><span>文化分</span><b id="resultCulture">—</b><small>/ 600</small></div><div class="raw-bar"><i id="cultureBar"></i></div><small>权重 30%</small></div>
+            <div class="raw"><div class="raw-head"><span>专项分</span><b id="resultSportScore">—</b><small>/ 100</small></div><div class="raw-bar"><i id="sportBar"></i></div><small>权重 70%</small></div>
+          </div>
+          <p class="formula" id="scoreFormula">文化 ÷ 6 × 30% + 专项 × 70%</p>
+        </div>
+
+        <div class="card spread">
+          <div class="card-title"><h3>你和各校参考线</h3><small id="spreadCaption">近年最低综合分 · 演示</small></div>
+          <div class="spread-track" id="spreadTrack"></div>
+          <div class="spread-axis" id="spreadAxis"></div>
+          <div class="spread-legend" id="spreadLegend"></div>
+        </div>
+
+        <div class="note blue result-note" id="resultNote" hidden></div>
+
+        <div class="tier-tabs" id="resultTabs" role="tablist" aria-label="院校分组">
+          <button type="button" class="reach" data-label="REACH" role="tab"><b>冲</b><span><em>0</em> 所</span></button>
+          <button type="button" class="match" data-label="MATCH" role="tab"><b>稳</b><span><em>0</em> 所</span></button>
+          <button type="button" class="safe" data-label="SAFE" role="tab"><b>保</b><span><em>0</em> 所</span></button>
+        </div>
+        <p class="tier-hint" id="resultGroupHint">高于参考线 3 分及以上</p>
+        <div id="resultList" class="list"></div>
+        <p class="far-note" id="farNote" hidden></p>
+        <div class="card ineligible" id="ineligible" hidden></div>
+
+        <div class="result-foot">
+          <span>没找到合适的？</span>
+          <button type="button" data-go="schools">去院校库看看<svg class="icon"><use href="#i-arrow"/></svg></button>
+        </div>
+        <p class="disclaimer" id="resultDisclaimer">分组依据演示的近 3 年最低综合分参考线生成，不代表今年录取结果，请核对学校最新简章。</p>
+      </section>
+
+      <!-- 院校库 -->
+      <section class="page" data-page="schools">
+        <header class="page-title"><h2>院校库</h2><p>查看招生项目、计划人数与历年参考线</p></header>
+        <div class="tools">
+          <label class="search" for="schoolSearch">
+            <svg class="icon"><use href="#i-search"/></svg>
+            <input id="schoolSearch" type="search" placeholder="搜索院校名称或城市" autocomplete="off" enterkeyhint="search" />
+            <button type="button" id="clearSearch" aria-label="清空搜索" hidden><svg class="icon"><use href="#i-close"/></svg></button>
+          </label>
+          <div class="filters" id="schoolFilters" role="group" aria-label="院校类型筛选">
+            <button type="button" class="filter active" data-filter="all" aria-pressed="true">全部</button>
+            <button type="button" class="filter" data-filter="sport_univ" aria-pressed="false">体育院校</button>
+            <button type="button" class="filter" data-filter="double_first" aria-pressed="false">双一流</button>
+            <button type="button" class="filter" data-filter="211" aria-pressed="false">211</button>
+          </div>
+        </div>
+        <div class="list-caption"><span id="schoolCount">22 所院校</span><span id="schoolDataTag">演示数据</span></div>
+        <div id="schoolList" class="rows"></div>
+      </section>
+
+      <!-- 我的 -->
+      <section class="page" data-page="mine">
+        <header class="page-title"><h2>我的</h2><p>档案和志愿只保存在本机</p></header>
+        <div class="card profile" id="profileCard"></div>
+
+        <div class="section-head"><h3>我的志愿表</h3><span id="wishlistCount">0 / 2</span></div>
+        <div id="wishlist" class="wish-slots"></div>
+        <p class="footnote">正式志愿须在官方平台填报，这里仅用于整理思路。</p>
+
+        <div class="section-head"><h3>认证头衔</h3><span class="v2">V2 预览</span></div>
+        <button class="cert-card" type="button" id="certNotice">
+          <span class="cert-top"><span>破风认证</span><span class="cert-state">尚未开放</span></span>
+          <span class="cert-main">
+            <span class="cert-badge"><svg class="icon"><use href="#i-shield"/></svg></span>
+            <span><small>等级类头衔 · 示例</small><b>运动健将</b></span>
+          </span>
+          <span class="cert-chips"><i>一级</i><i>健将</i><i>国际健将</i><i>文武双全</i><i>双料高手</i></span>
+          <span class="cert-foot">经材料审核后展示在昵称旁<span>了解认证<svg class="icon"><use href="#i-right"/></svg></span></span>
+        </button>
+
+        <div class="card menu">
+          <button type="button" data-action="timeline"><span class="menu-icon"><svg class="icon"><use href="#i-calendar"/></svg></span><span class="menu-copy"><b>报考时间线</b><small>2027 关键节点</small></span><svg class="icon chev"><use href="#i-right"/></svg></button>
+          <button type="button" data-action="feedback"><span class="menu-icon"><svg class="icon"><use href="#i-edit"/></svg></span><span class="menu-copy"><b>数据纠错</b><small>帮助我们做得更准</small></span><svg class="icon chev"><use href="#i-right"/></svg></button>
+          <button type="button" data-action="about"><span class="menu-icon"><svg class="icon"><use href="#i-info"/></svg></span><span class="menu-copy"><b>关于破风</b><small>数据来源与使用说明</small></span><svg class="icon chev"><use href="#i-right"/></svg></button>
+        </div>
+        <p class="disclaimer">破风 MVP · 羽毛球数据已核对原始公告，其他项目为演示数据，不可用于真实填报</p>
+      </section>
+    </main>
+
+    <nav class="tabbar" aria-label="主导航">
+      <button type="button" class="tab active" data-go="assess" aria-current="page"><svg class="icon"><use href="#i-home"/></svg><b>选校</b></button>
+      <button type="button" class="tab" data-go="schools"><svg class="icon"><use href="#i-school"/></svg><b>院校库</b></button>
+      <button type="button" class="tab" data-go="mine"><svg class="icon"><use href="#i-user"/></svg><b>我的</b></button>
+    </nav>
+  </div>
+
+  <div class="sheet-backdrop" id="modalBackdrop" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <span class="grabber" aria-hidden="true"></span>
+      <button class="sheet-close" id="closeModal" type="button" aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+/* ============ 羽毛球招生数据（核对于 2026-12-21） ============
+ * 来源：各校 2026 年招生简章，2024—2026 年一志愿拟录取公示 / 录取分数线公示。
+ * 原始文件为学校发布的公告，经“体教联盟”（univsport.com）转载，链接见 sources。
+ * mins：一志愿拟录取最低综合分。学校公布了分数线的用官方值，否则由拟录取名单逐条核对得出。
+ *   { male, female } = 当年男女分开录取；{ any } = 当年不分男女录取。缺失的年份 = 无数据或当年无人录取。
+ * culture：各等级适用的学校文化线（简章写明一级降 30、健将降 50 的已展开）。缺少某等级 = 该等级不能报考。
+ * plan：2026 年计划人数（2027 简章多数未发布）。
+ */
+const UNIV = id => `https://www.univsport.com/index.php?m=m&c=arc&a=arc_detail&id=${id}&show_tb=Y`;
+const cultureFrom = (base, l1 = 30, master = 50) => ({ L2: base, L1: base - l1, MASTER: base - master });
+
+const BADMINTON_UPDATED = '2026-12-21';
+const BADMINTON_YEARS = [2024, 2025, 2026];
+
+const badmintonData = {
+  bnu: {
+    level: 'L1', split: true, plan: { male: 10, female: 6 }, culture: { L1: 200, MASTER: 180 }, sportLine: 70,
+    mins: { 2024: { male: 75.40, female: 74.27 }, 2025: { male: 76.65, female: 76.81 }, 2026: { male: 82.83, female: 81.80 } },
+    notes: ['只招一级运动员及以上；健将文化线只降 20 分', '2026 年最低分比前两年高 5 分以上'],
+    sources: [['2026 招生简章', 14757], ['2026 拟录取', 15446], ['2025 拟录取', 14315], ['2024 拟录取', 13565]]
+  },
+  shnu: {
+    level: 'L1', split: true, plan: { male: 8, female: 6 }, culture: { L1: 220, MASTER: 200 }, sportLine: 80,
+    mins: { 2024: { male: 81.66, female: 80.01 }, 2025: { male: 80.77, female: 80.84 }, 2026: { male: 79.69, female: 76.14 } },
+    notes: ['只招一级运动员及以上', '另有综合分控制线 70 分'],
+    sources: [['2026 招生简章', 15040], ['2026 拟录取', 15346], ['2025 拟录取', 14327], ['2024 最低分及名单', 13563]]
+  },
+  whsu: {
+    level: 'L2', split: true, plan: { male: 20, female: 10 }, culture: cultureFrom(200), sportLine: 60,
+    mins: { 2024: { male: 58.75, female: 69.85 }, 2025: { male: 60.30, female: 71.81 }, 2026: { male: 56.20, female: 65.23 } },
+    notes: ['女子最低分明显高于男子'],
+    sources: [['2026 招生简章', 15054], ['2026 拟录取', 15408], ['2025 拟录取', 14301], ['2024 最低分及名单', 13552]]
+  },
+  cdsu: {
+    level: 'L2', split: true, plan: { male: 28, female: 14 }, culture: cultureFrom(180), sportLine: 40,
+    mins: { 2024: { male: 51.55, female: 52.07 }, 2025: { male: 57.55, female: 62.40 }, 2026: { male: 61.37, female: 53.37 } },
+    notes: [],
+    sources: [['2026 招生简章', 15058], ['2026 拟录取', 15345], ['2025 拟录取', 14313], ['2024 最低分及名单', 13570]]
+  },
+  gzsu: {
+    level: 'L2', split: false, plan: { any: 40 }, culture: cultureFrom(180), sportLine: 40,
+    mins: { 2024: { any: 57.06 }, 2025: { any: 56.49 }, 2026: { any: 59.20 } },
+    notes: ['设有国家羽毛球学院，计划人数在本表中最多', '男女合并录取'],
+    sources: [['2026 招生简章', 15009], ['2026 拟录取', 15349], ['2025 拟录取', 14348], ['2024 拟录取', 13569]]
+  },
+  njsu: {
+    level: 'L2', split: true, plan: { male: 8, female: 8 }, culture: cultureFrom(180), sportLine: 40,
+    mins: { 2024: { male: 60.30, female: 62.00 }, 2025: { male: 63.38, female: 64.14 }, 2026: { male: 66.33, female: 61.33 } },
+    notes: [],
+    sources: [['2026 招生简章', 15026], ['2026 拟录取', 15469], ['2025 拟录取', 14336], ['2024 拟录取', 13567]]
+  },
+  tjtu: {
+    level: 'L2', split: false, plan: { any: 8 }, culture: cultureFrom(200), sportLine: 50,
+    mins: { 2024: { any: 57.89 }, 2025: { any: 66.51 }, 2026: { any: 53.52 } },
+    notes: ['男女合并录取'],
+    sources: [['2026 招生简章', 15083], ['2026 拟录取', 15410], ['2025 拟录取', 14328], ['2024 拟录取', 13574]]
+  },
+  sysu: {
+    level: 'L2', split: false, plan: { any: 20 }, culture: cultureFrom(180), sportLine: 40,
+    mins: { 2024: { any: 59.38 }, 2025: { any: 47.81 }, 2026: { any: 43.66 } },
+    notes: ['2024 年一志愿只录取 1 人'],
+    sources: [['2026 招生简章', 15055], ['2026 拟录取', 15357], ['2025 拟录取（含二志愿）', 14434], ['2024 拟录取', 13568]]
+  },
+  xatu: {
+    level: 'L1', split: true, plan: { male: 6, female: 6 }, culture: cultureFrom(180), sportLine: 40,
+    mins: { 2024: { male: 61.36, female: 42.26 }, 2025: { male: 69.53, female: 44.35 }, 2026: { male: 50.96, female: 42.92 } },
+    notes: ['2026 简章要求一级运动员及以上', '女子最低分接近控制线'],
+    sources: [['2026 招生简章', 15002], ['2026 拟录取', 15355], ['2025 拟录取', 14312], ['2024 拟录取', 13549]]
+  },
+  sdtu: {
+    level: 'L2', split: false, plan: { any: 13 }, culture: cultureFrom(180), sportLine: 40,
+    mins: { 2024: { male: 55.73, female: 68.78 }, 2025: { any: 51.84 }, 2026: { any: 46.07 } },
+    notes: ['2024 年男女分开录取，2025 年起不分男女', '其他项目二志愿剩余计划会优先调到羽毛球二志愿'],
+    sources: [['2026 招生简章', 15019], ['2026 分数线及名单', 15332], ['2025 分数线及名单', 14317], ['2024 分数线及名单', 13550]]
+  },
+  jstu: {
+    level: 'L2', split: false, plan: { any: 2 }, culture: cultureFrom(180), sportLine: 40,
+    mins: { 2024: { any: 44.19 }, 2025: { any: 53.02 } },
+    notes: ['2026 年一志愿无人报考，二志愿无合格考生，当年未录取'],
+    sources: [['2026 招生简章', 15140], ['2026 一志愿分数线', 15344], ['2026 二志愿分数线', 15520], ['2025 分数线及名单', 14279], ['2024 分数线及名单', 13571]]
+  },
+  hbtu: {
+    level: 'L2', split: false, plan: { any: 18 }, culture: cultureFrom(180), sportLine: 40,
+    mins: { 2025: { any: 45.35 }, 2026: { any: 40.97 } },
+    notes: ['未找到 2024 年羽毛球录取数据'],
+    sources: [['2026 招生简章', 14745], ['2026 拟录取', 15466], ['2025 拟录取', 14285]]
+  },
+  hebtu: {
+    level: 'L1', split: false, plan: { any: 4 }, culture: cultureFrom(210), sportLine: 55,
+    mins: { 2024: { any: 57.36 }, 2025: { any: 76.99 }, 2026: { any: 68.42 } },
+    notes: ['只招一级运动员及以上', '2025 年只录取 1 人'],
+    sources: [['2026 招生简章', 15143], ['2026 拟录取', 15473], ['2025 拟录取', 14314], ['2024 分数线及名单', 13548]]
+  },
+  cupes: {
+    stopped: true, split: false, plan: {}, culture: {}, sportLine: null,
+    mins: { 2024: { any: 65.83 }, 2025: { any: 61.80 } },
+    notes: [], // 停招说明由详情页提示条显示
+    sources: [['2027 招生简章', 15819], ['2026 招生简章', 14748]]
+  },
+  suda: {
+    level: 'L2', split: true, plan: { male: 3, female: 2 }, culture: cultureFrom(180), sportLine: 70,
+    mins: { 2024: { male: 85.34, female: 66.18 }, 2025: { male: 88.45, female: 71.23 }, 2026: { male: 76.72, female: 77.67 } },
+    notes: ['计划只有 5 人，男子历年分数很高'],
+    sources: [['2026 招生简章', 14811], ['2026 拟录取', 15376], ['2025 拟录取', 14382], ['2024 拟录取', 13593]]
+  },
+  scnu: {
+    level: 'L2', split: true, plan: { male: 4, female: 4 }, culture: cultureFrom(340), sportLine: 78,
+    mins: { 2024: { male: 76.59, female: 67.21 }, 2025: { any: 74.64 }, 2026: { male: 79.83, female: 76.57 } },
+    notes: ['文化线 340 分，明显高于其他学校', '另有综合分控制线 60 分', '2025 年男女合并录取'],
+    sources: [['2026 招生简章', 15007], ['2026 拟录取', 15427], ['2025 拟录取', 14353], ['2024 拟录取', 13637]]
+  },
+  hrbnu: {
+    level: 'L2', split: false, plan: { any: 6 }, culture: cultureFrom(180), sportLine: 60,
+    mins: { 2025: { any: 53.92 }, 2026: { any: 71.33 } },
+    notes: ['2024 年未招羽毛球', '男女合并录取'],
+    sources: [['2026 招生简章', 14758], ['2026 分数线', 15659], ['2025 拟录取', 14498], ['2024 拟录取', 13592]]
+  },
+  ecnu: {
+    level: 'L1', split: true, plan: { male: 3, female: 2 }, culture: cultureFrom(180), sportLine: 75,
+    mins: { 2024: { male: 87.30, female: 80.28 }, 2025: { female: 87.95 }, 2026: { male: 78.19, female: 82.93 } },
+    notes: ['只招一级运动员及以上', '2025 年男子专项线 90 分，无人达线'],
+    sources: [['2026 招生简章', 14971], ['2026 录取线及名单', 15637], ['2025 录取线及名单', 14548], ['2024 录取线及名单', 13638]]
+  },
+  swu: {
+    level: 'L2', split: true, plan: { male: 5, female: 3 }, culture: cultureFrom(180), sportLine: 70,
+    mins: { 2025: { male: 75.65, female: 77.31 }, 2026: { male: 68.33, female: 75.94 } },
+    notes: ['未找到 2024 年羽毛球最低分（当年专项线 60）'],
+    sources: [['2026 招生简章', 14863], ['2026 拟录取', 15448], ['2025 拟录取', 14406], ['2024 成绩分析', 13814]]
+  },
+  hunnu: {
+    level: 'L2', split: true, plan: { male: 6, female: 6 }, culture: cultureFrom(180), sportLine: 40,
+    mins: { 2024: { male: 79.24, female: 82.97 }, 2025: { male: 84.67, female: 82.99 }, 2026: { male: 71.26, female: 72.12 } },
+    notes: ['2025 年公示只有 2 名羽毛球考生'],
+    sources: [['2026 招生简章', 15080], ['2026 拟录取', 15439], ['2025 拟录取', 14409], ['2024 拟录取', 13631]]
+  }
+};
+
+</script>
+  <script>
+/* ============ 院校数据 ============
+ * line / plan / years / risk / source 是田径、足球、篮球、武术套路、排球的演示数据（未改动）。
+ * 羽毛球使用 data-badminton.js 中核对过的数据，sport 中的 'badminton' 表示该校 2026 年招收羽毛球。
+ */
+const schools = [
+  { id: 'bnu', name: '北京体育大学', city: '北京', tags: ['211', 'double_first', 'sport_univ'], initials: '北', plan: 42, line: 75.5, years: 3, risk: '计划人数较稳定', sport: ['badminton', 'track', 'football', 'basketball', 'wushu'], source: '2026 招生简章 · 北京体育大学招生网' },
+  { id: 'shnu', name: '上海体育大学', city: '上海', tags: ['double_first', 'sport_univ'], initials: '上', plan: 36, line: 73.2, years: 3, risk: '近 3 年数据', sport: ['badminton', 'track', 'football', 'basketball', 'wushu'], source: '2026 招生简章 · 上海体育大学招生网' },
+  { id: 'whsu', name: '武汉体育学院', city: '湖北', tags: ['sport_univ'], initials: '武', plan: 58, line: 70.8, years: 3, risk: '专项线请看简章', sport: ['badminton', 'track', 'football', 'basketball', 'volleyball', 'wushu'], source: '2026 录取情况 · 武汉体育学院招生网' },
+  { id: 'cdsu', name: '成都体育学院', city: '四川', tags: ['sport_univ'], initials: '成', plan: 31, line: 69.5, years: 3, risk: '小项数据按大项统计', sport: ['badminton', 'track', 'football', 'basketball', 'wushu'], source: '2026 录取分数 · 成都体育学院招生网' },
+  { id: 'xatu', name: '西安体育学院', city: '陕西', tags: ['sport_univ'], initials: '西', plan: 28, line: 67.9, years: 3, risk: '射击等项目专项线较高', sport: ['badminton', 'track', 'football', 'basketball', 'wushu'], source: '2026 招生简章 · 西安体育学院招生网' },
+  { id: 'henan', name: '河南大学', city: '河南', tags: ['double_first'], initials: '河', plan: 20, line: 72.1, years: 3, risk: '今年计划待发布', sport: ['track', 'basketball'], source: '2025 录取公告 · 河南大学本科招生网' },
+  { id: 'henu', name: '河南师范大学', city: '河南', tags: [], initials: '师', plan: 18, line: 68.4, years: 2, risk: '仅 2 年数据', sport: ['track', 'basketball', 'volleyball'], source: '2026 招生简章 · 河南师范大学招生网' },
+  { id: 'scnu', name: '华南师范大学', city: '广东', tags: ['211', 'double_first'], initials: '华', plan: 16, line: 74.8, years: 3, risk: '计划人数较少', sport: ['badminton', 'track', 'basketball'], source: '2026 录取公告 · 华南师范大学招生网' },
+  { id: 'gzsu', name: '广州体育学院', city: '广东', tags: ['sport_univ'], initials: '广', plan: 39, line: 68.9, years: 3, risk: '近 3 年数据', sport: ['badminton', 'track', 'football', 'basketball', 'wushu'], source: '2026 招生简章 · 广州体育学院招生网' },
+  { id: 'tjtu', name: '天津体育学院', city: '天津', tags: ['sport_univ'], initials: '天', plan: 25, line: 70.1, years: 3, risk: '性别数据未拆分', sport: ['badminton', 'track', 'football', 'basketball', 'wushu'], source: '2026 录取情况 · 天津体育学院招生网' },
+  { id: 'sdtu', name: '山东体育学院', city: '山东', tags: ['sport_univ'], initials: '山', plan: 46, line: 67.6, years: 3, risk: '近 3 年数据', sport: ['badminton', 'track', 'football', 'basketball', 'wushu'], source: '2026 招生简章 · 山东体育学院招生网' },
+  { id: 'jstu', name: '吉林体育学院', city: '吉林', tags: ['sport_univ'], initials: '吉', plan: 33, line: 65.8, years: 3, risk: '今年计划待发布', sport: ['badminton', 'track', 'football', 'basketball', 'wushu'], source: '2025 录取公告 · 吉林体育学院招生网' },
+  // 以下院校只录入了羽毛球数据
+  { id: 'njsu', name: '南京体育学院', city: '江苏', tags: ['sport_univ'], initials: '南', sport: ['badminton'] },
+  { id: 'sysu', name: '沈阳体育学院', city: '辽宁', tags: ['sport_univ'], initials: '沈', sport: ['badminton'] },
+  { id: 'hbtu', name: '哈尔滨体育学院', city: '黑龙江', tags: ['sport_univ'], initials: '哈', sport: ['badminton'] },
+  { id: 'hebtu', name: '河北体育学院', city: '河北', tags: ['sport_univ'], initials: '冀', sport: ['badminton'] },
+  { id: 'cupes', name: '首都体育学院', city: '北京', tags: ['sport_univ'], initials: '首', sport: [] },
+  { id: 'suda', name: '苏州大学', city: '江苏', tags: ['211', 'double_first'], initials: '苏', sport: ['badminton'] },
+  { id: 'ecnu', name: '华东师范大学', city: '上海', tags: ['211', 'double_first'], initials: '东', sport: ['badminton'] },
+  { id: 'hunnu', name: '湖南师范大学', city: '湖南', tags: ['211', 'double_first'], initials: '湘', sport: ['badminton'] },
+  { id: 'swu', name: '西南大学', city: '重庆', tags: ['211', 'double_first'], initials: '渝', sport: ['badminton'] },
+  { id: 'hrbnu', name: '哈尔滨师范大学', city: '黑龙江', tags: [], initials: '哈', sport: ['badminton'] }
+];
+
+const sportNames = { badminton: '羽毛球', track: '田径', football: '足球', basketball: '篮球', wushu: '武术套路', volleyball: '排球' };
+const VERIFIED_SPORTS = ['badminton'];
+const levelNames = { L2: '二级', L1: '一级', MASTER: '健将' };
+const levelFull = { L2: '二级运动员', L1: '一级运动员', MASTER: '运动健将' };
+const genderNames = { any: '不限', male: '男子计划', female: '女子计划' };
+const MAX_WISH = 2;
+
+// 报考节点（与原版一致，按开始时间排序展示）
+const timeline = [
+  { title: '夏季项目注册', start: '2027-02-01', end: '2027-03-07' },
+  { title: '夏季项目报名及志愿填报', start: '2027-03-01', end: '2027-03-07' },
+  { title: '夏季项目专项考试', start: '2027-03-17', end: '2027-05-12' },
+  { title: '文化考试', start: '2027-03-27', end: '2027-03-28' }
+];
+
+const state = { profile: load('profile', null), wishlist: load('wishlist', []), result: null, resultLabel: 'SAFE', schoolFilter: 'all' };
+
+/* ============ 业务规则（未改动） ============ */
+function load(key, fallback) { try { return JSON.parse(localStorage.getItem(`tilu_${key}`)) ?? fallback; } catch { return fallback; } }
+function save(key, value) { try { localStorage.setItem(`tilu_${key}`, JSON.stringify(value)); } catch { /* 存储不可用时静默降级 */ } }
+function moneyScore(culture, sport) {
+  const c = Number(culture), s = Number(sport);
+  if (!Number.isInteger(c) || c < 0 || c > 600) throw new Error('文化分应为 0—600 的整数');
+  if (!Number.isFinite(s) || s < 0 || s > 100 || Math.round(s * 100) !== s * 100) throw new Error('专项分应在 0—100 之间，最多两位小数');
+  // 保存为百分之一分：round((50*c + 7*(sport*100)) / 10)。
+  // 全程使用整数，避免 59.035 之类的浮点四舍五入误差。
+  const sportCents = Math.round(s * 100);
+  const scoreCents = Math.floor((50 * c + 7 * sportCents + 5) / 10);
+  return scoreCents / 100;
+}
+function scoreText(score) { return Number(score).toFixed(2); }
+function classify(score, school) {
+  const d = score - school.line;
+  if (school.years >= 2 && d >= 3 && score >= school.line + 3) return { code: 'SAFE', name: '保', diff: d };
+  if (d >= 0) return { code: 'MATCH', name: '稳', diff: d };
+  if (d >= -3) return { code: 'REACH', name: '冲', diff: d };
+  return { code: 'FAR', name: '差距较大', diff: d };
+}
+/* ---------- 羽毛球：参考线（R-04）、资格（R-02/R-03）、风险提示（R-06） ---------- */
+const NATIONAL = { culture: 180, sport: 40, reduce: { L2: 0, L1: 30, MASTER: 50 } };
+const LEVEL_ORDER = { L2: 1, L1: 2, MASTER: 3 };
+
+// 取每年用于参考线的最低分：先用同性别数据，没有再用不限数据；未选性别时，分开录取的年份取较高一侧（偏保守）。
+function badmintonYearValues(data, gender) {
+  const rows = [];
+  let merged = false, higher = false;
+  BADMINTON_YEARS.forEach(year => {
+    const m = data.mins[year]; if (!m) return;
+    let v = null;
+    if (gender === 'male' || gender === 'female') {
+      if (m[gender] != null) v = m[gender];
+      else if (m.any != null) { v = m.any; merged = true; }
+    } else if (m.any != null) v = m.any;
+    else {
+      const both = [m.male, m.female].filter(x => x != null);
+      if (both.length) { v = Math.max(...both); if (both.length === 2) higher = true; }
+    }
+    if (v != null) rows.push({ year, v });
+  });
+  return { rows, merged, higher };
+}
+
+// R-04：L = 样本年份最低分的平均值，以 0.01 分为单位整数运算，四舍五入。
+function referenceLine(values) {
+  const n = values.length; if (!n) return null;
+  const cents = values.map(v => Math.round(v * 100));
+  const sum = cents.reduce((a, b) => a + b, 0);
+  const max = Math.max(...cents), min = Math.min(...cents);
+  return { line: Math.floor((2 * sum + n) / (2 * n)) / 100, max: max / 100, range: (max - min) / 100, years: n };
+}
+
+function badmintonPlan(data, gender) {
+  if (data.plan.any != null) return data.plan.any;
+  if (gender === 'male' || gender === 'female') return data.plan[gender];
+  return (data.plan.male || 0) + (data.plan.female || 0);
+}
+
+function badmintonOffer(school, gender) {
+  const data = badmintonData[school.id];
+  if (!data || data.stopped) return null;
+  const { rows, merged, higher } = badmintonYearValues(data, gender);
+  const ref = referenceLine(rows.map(r => r.v));
+  if (!ref) return null;
+  const plan = badmintonPlan(data, gender);
+  const flags = [];
+  if (plan <= 3) flags.push(`计划只有 ${plan} 人，分数波动可能很大`);
+  if (ref.range >= 5) flags.push(`近几年分数波动较大（相差 ${scoreText(ref.range)} 分）`);
+  if (ref.years === 1) flags.push('仅 1 年数据');
+  if (merged) flags.push('部分年份男女合并录取，按合并数据计算');
+  if (higher) flags.push('男女分开录取，未选性别时按较高的一侧计算');
+  return { line: ref.line, years: ref.years, max: ref.max, range: ref.range, plan, rows, flags, data, verified: true, risk: flags[0] || data.notes[0] || '数据已核对' };
+}
+
+function badmintonReasons(profile, data) {
+  const reasons = [];
+  if (LEVEL_ORDER[profile.level] < LEVEL_ORDER[data.level]) reasons.push(`该校要求${levelFull[data.level]}及以上`);
+  const nationalCulture = NATIONAL.culture - NATIONAL.reduce[profile.level];
+  if (profile.culture < nationalCulture) reasons.push(`文化分低于国家线 ${nationalCulture}${profile.level === 'L2' ? '' : `（${levelNames[profile.level]}已降 ${NATIONAL.reduce[profile.level]} 分）`}`);
+  if (profile.sportScore < NATIONAL.sport) reasons.push(`专项分低于国家线 ${NATIONAL.sport}`);
+  const schoolCulture = data.culture[profile.level];
+  if (schoolCulture != null && profile.culture < schoolCulture) reasons.push(`低于该校文化线 ${schoolCulture}`);
+  if (data.sportLine != null && profile.sportScore < data.sportLine) reasons.push(`低于该校羽毛球专项线 ${data.sportLine}`);
+  return reasons;
+}
+
+// 某校某项目的参考信息；演示项目直接用原有字段。
+function offerFor(school, sport, gender = 'any') {
+  if (sport === 'badminton') return badmintonOffer(school, gender);
+  if (!school.sport.includes(sport) || school.line == null) return null;
+  return { line: school.line, years: school.years, plan: school.plan, risk: school.risk, source: school.source, verified: false };
+}
+
+function assess(profile) {
+  const score = moneyScore(profile.culture, profile.sportScore);
+  const items = [], ineligible = [];
+  schools.forEach(school => {
+    const offer = offerFor(school, profile.sport, profile.gender);
+    if (!offer) return;
+    const reasons = profile.sport === 'badminton' ? badmintonReasons(profile, offer.data) : [];
+    if (reasons.length) ineligible.push({ school, offer, reasons });
+    else items.push({ school, offer, label: classify(score, offer) });
+  });
+  items.sort((a, b) => b.label.diff - a.label.diff || b.offer.plan - a.offer.plan);
+  return { score, items, ineligible };
+}
+
+/* ============ 工具 ============ */
+const el = selector => document.querySelector(selector);
+const all = selector => [...document.querySelectorAll(selector)];
+const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const esc = text => String(text).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tierClass = code => ({ SAFE: 'safe', MATCH: 'match', REACH: 'reach' }[code] || 'far');
+const signed = d => `${d >= 0 ? '+' : ''}${scoreText(d)}`;
+const schoolType = s => s.tags.includes('sport_univ') ? '体育院校' : '综合大学';
+const tagBadges = s => [s.tags.includes('211') ? '211' : '', s.tags.includes('double_first') ? '双一流' : ''].filter(Boolean).map(t => `<span class="tag-badge">${t}</span>`).join('');
+const currentSport = () => state.profile?.sport || 'badminton';
+const currentGender = () => state.profile?.gender || 'any';
+const isVerified = sport => VERIFIED_SPORTS.includes(sport);
+const isSaved = id => state.wishlist.some(item => item.schoolId === id && item.sport === currentSport());
+const labelFor = id => state.result?.items.find(item => item.school.id === id)?.label;
+const reasonsFor = id => state.result?.ineligible.find(item => item.school.id === id)?.reasons;
+const sourceLinks = sources => sources.map(([text, id]) => `<a href="${UNIV(id)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`).join('');
+
+function emptyState(title, description, iconName = 'search', action = '') {
+  return `<div class="empty"><span class="empty-icon">${icon(iconName)}</span><b>${title}</b><small>${description}</small>${action}</div>`;
+}
+
+let toastTimer;
+function toast(message, tone = 'ok') {
+  const node = el('#toast');
+  node.className = `toast ${tone === 'warn' ? 'warn' : ''}`;
+  node.innerHTML = `${icon(tone === 'warn' ? 'info' : 'check')}<span>${esc(message)}</span>`;
+  requestAnimationFrame(() => node.classList.add('show'));
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => node.classList.remove('show'), 1800);
+}
+
+/* ============ 弹层 ============ */
+let lastFocus = null;
+function showModal(html) {
+  lastFocus = document.activeElement;
+  const backdrop = el('#modalBackdrop');
+  el('#modalContent').innerHTML = html;
+  backdrop.classList.remove('closing');
+  backdrop.hidden = false;
+  el('.sheet').scrollTop = 0;
+  document.body.classList.add('modal-open');
+  el('#closeModal').focus({ preventScroll: true });
+}
+function closeModal() {
+  const backdrop = el('#modalBackdrop');
+  if (backdrop.hidden) return;
+  const done = () => { backdrop.hidden = true; backdrop.classList.remove('closing'); document.body.classList.remove('modal-open'); lastFocus?.focus?.({ preventScroll: true }); };
+  if (reduceMotion) return done();
+  backdrop.classList.add('closing');
+  setTimeout(done, 200);
+}
+
+/* ============ 导航 ============ */
+function go(page) {
+  all('.page').forEach(node => node.classList.toggle('active', node.dataset.page === page));
+  const tabPage = page === 'result' ? 'assess' : page;
+  all('.tab').forEach(node => {
+    const active = node.dataset.go === tabPage;
+    node.classList.toggle('active', active);
+    if (active) node.setAttribute('aria-current', 'page'); else node.removeAttribute('aria-current');
+  });
+  window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+  if (page === 'assess') renderHome();
+  if (page === 'schools') renderSchools();
+  if (page === 'mine') renderMine();
+}
+
+/* ============ 首页 ============ */
+const formValue = name => el(`#assessForm [name="${name}"]:checked`)?.value;
+function setRadio(name, value) { const input = el(`#assessForm [name="${name}"][value="${value}"]`); if (input) input.checked = true; }
+
+function readForm() {
+  return { sport: formValue('sport'), culture: el('#culture').value.trim(), sportScore: el('#sportScore').value.trim(), level: formValue('level'), gender: formValue('gender') };
+}
+
+function updatePreview() {
+  const { culture, sportScore } = readForm();
+  const box = el('#preview'), out = el('#previewScore'), hint = el('#previewHint');
+  let text = '—';
+  if (culture !== '' && sportScore !== '') {
+    try { text = scoreText(moneyScore(culture, sportScore)); hint.textContent = `文化 ${culture} ÷ 6 × 30% + 专项 ${sportScore} × 70%`; }
+    catch { hint.textContent = '请检查分数格式'; }
+  } else hint.textContent = '文化 ÷ 6 × 30% + 专项 × 70%';
+  box.classList.toggle('is-empty', text === '—');
+  if (out.textContent !== text) {
+    out.textContent = text;
+    out.classList.add('bump'); setTimeout(() => out.classList.remove('bump'), 180);
+  }
+}
+
+function showFormError(message, fieldId) {
+  const node = el('#formError');
+  node.innerHTML = `${icon('info')}<span>${esc(message)}</span>`;
+  node.hidden = false;
+  all('.score-field').forEach(f => f.classList.remove('invalid'));
+  if (fieldId) {
+    const field = el(`#${fieldId}`).closest('.score-field');
+    void field.offsetWidth; field.classList.add('invalid');
+    el(`#${fieldId}`).focus();
+  }
+}
+function clearFormError() { el('#formError').hidden = true; all('.score-field').forEach(f => f.classList.remove('invalid')); }
+
+function runAssessment(event) {
+  event.preventDefault();
+  clearFormError();
+  const raw = readForm();
+  if (raw.culture === '') return showFormError('请填写文化分', 'culture');
+  if (raw.sportScore === '') return showFormError('请填写专项分', 'sportScore');
+  const profile = { ...raw, culture: Number(raw.culture), sportScore: Number(raw.sportScore) };
+  try {
+    state.result = assess(profile);
+  } catch (error) {
+    return showFormError(error.message, error.message.startsWith('文化分') ? 'culture' : 'sportScore');
+  }
+  state.profile = profile; save('profile', profile);
+  state.resultLabel = 'SAFE';
+  el('#saveState').textContent = '已保存到本机，下次打开自动带出';
+  el('#saveState').parentElement.classList.add('saved');
+  go('result');
+  renderAssessment(true);
+}
+
+function hydrateForm() {
+  if (!state.profile) return;
+  setRadio('sport', state.profile.sport); setRadio('level', state.profile.level); setRadio('gender', state.profile.gender);
+  el('#culture').value = state.profile.culture; el('#sportScore').value = state.profile.sportScore;
+  updatePreview();
+}
+
+function nodeStatus(today = new Date()) {
+  const day = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  return [...timeline].sort((a, b) => parse(a.start) - parse(b.start)).map(node => {
+    const start = parse(node.start), end = parse(node.end);
+    const status = day > end ? 'done' : day >= start ? 'now' : 'todo';
+    return { ...node, startDate: start, endDate: end, status, days: Math.round((start - day) / 864e5) };
+  });
+}
+const mmdd = d => `${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+
+function renderHome() {
+  const nodes = nodeStatus();
+  const current = nodes.find(n => n.status === 'now') || nodes.find(n => n.status === 'todo');
+  if (current) {
+    el('#nextNodeTitle').textContent = current.title;
+    el('#nextNodeRange').textContent = `${mmdd(current.startDate)} – ${mmdd(current.endDate)}`;
+    el('#nextNodeDays').textContent = current.status === 'now' ? '进行中' : `${current.days} 天后开始`;
+    el('#heroCountdown').innerHTML = current.status === 'now' ? `<b>${current.title}</b> 正在进行` : `距${current.title}还有 <b>${current.days}</b> 天`;
+  } else {
+    el('#nextNodeTitle').textContent = '2027 报考节点已结束';
+    el('#nextNodeRange').textContent = '';
+    el('#nextNodeDays').textContent = '关注下一年度公告';
+    el('#heroCountdown').textContent = '2027 体育单招';
+  }
+  const last = el('#lastResult');
+  if (state.profile && !state.result) { try { state.result = assess(state.profile); } catch { state.result = null; } }
+  if (state.result && state.profile) {
+    const counts = countTiers(state.result.items);
+    last.hidden = false;
+    last.innerHTML = `<span class="last-score">${scoreText(state.result.score)}</span><span class="last-copy"><small>上次评估 · ${sportNames[state.profile.sport]}</small><b>冲 ${counts.REACH} · 稳 ${counts.MATCH} · 保 ${counts.SAFE}，查看结果</b></span>${icon('right')}`;
+  } else last.hidden = true;
+}
+
+/* ============ 结果页 ============ */
+function countTiers(items) {
+  const counts = { SAFE: 0, MATCH: 0, REACH: 0, FAR: 0 };
+  items.forEach(item => { counts[item.label.code]++; });
+  return counts;
+}
+
+function animateNumber(node, to, duration = 700) {
+  if (reduceMotion) { node.textContent = scoreText(to); return; }
+  const start = performance.now();
+  const step = now => {
+    const t = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    node.textContent = t < 1 ? (to * eased).toFixed(2) : scoreText(to);
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+function resultCard(item) {
+  const { school, label, offer } = item;
+  const saved = isSaved(school.id);
+  const cls = tierClass(label.code);
+  return `<article class="card school">
+    <div class="school-head">
+      <span class="logo ${school.tags.includes('sport_univ') ? 'sport' : ''}" aria-hidden="true">${school.initials}</span>
+      <div class="school-name"><h3>${school.name}${tagBadges(school)}</h3><p>${school.city} · ${schoolType(school)}</p></div>
+      <span class="tier ${cls}" aria-label="分组：${label.name}">${label.name}</span>
+    </div>
+    <div class="compare">
+      <div><span>参考线</span><b>${scoreText(offer.line)}</b></div>
+      <div><span>我的分差</span><b class="${label.diff >= 0 ? 'pos' : 'neg'}">${signed(label.diff)}</b></div>
+      <div><span>计划</span><b>${offer.plan}<small>人</small></b></div>
+    </div>
+    <div class="school-foot">
+      <span class="risk">${icon('info')}<span>${offer.years} 年数据 · ${esc(offer.risk)}</span></span>
+      <button type="button" class="btn-sm ghost" data-detail="${school.id}" aria-label="查看${school.name}详情">详情</button>
+      <button type="button" class="btn-sm ${saved ? 'added' : 'add'}" data-wish="${school.id}" aria-pressed="${saved}">${icon(saved ? 'check' : 'plus')}${saved ? '已加入' : '加入志愿'}</button>
+    </div>
+  </article>`;
+}
+
+function renderSpread(score, items) {
+  const lines = items.map(i => i.offer.line);
+  const lo = Math.floor(Math.min(score, ...lines) - 1.5);
+  const hi = Math.ceil(Math.max(score, ...lines) + 1.5);
+  const pos = v => `${((v - lo) / (hi - lo)) * 100}%`;
+  const dots = items.map((item, i) => `<i class="spread-dot ${tierClass(item.label.code)}" style="left:${pos(item.offer.line)};animation-delay:${reduceMotion ? 0 : 0.2 + i * 0.03}s" title="${item.school.name} ${scoreText(item.offer.line)}"></i>`).join('');
+  el('#spreadTrack').innerHTML = `${dots}<div class="spread-me" style="left:${pos(score)}"><span>你 ${scoreText(score)}</span></div>`;
+  const ticks = 5;
+  el('#spreadAxis').innerHTML = Array.from({ length: ticks }, (_, i) => `<span>${Math.round(lo + (hi - lo) * i / (ticks - 1))}</span>`).join('');
+  const c = countTiers(items);
+  const legend = [['reach', '冲', c.REACH], ['match', '稳', c.MATCH], ['safe', '保', c.SAFE], ['far', '差距较大', c.FAR]]
+    .filter(([, , n], i) => i < 3 || n > 0)
+    .map(([k, name, n]) => `<span><i style="background:var(--${k})"></i>${name} ${n}</span>`).join('');
+  el('#spreadLegend').innerHTML = `${legend}<span style="margin-left:auto;color:var(--ink-3)">${items.length} 所可报 ${sportNames[state.profile.sport]}</span>`;
+}
+
+function renderAssessment(fresh = false) {
+  if (!state.result || !state.profile) return;
+  const { items, score } = state.result;
+  const profile = state.profile;
+  const counts = countTiers(items);
+  all('#resultTabs button').forEach(button => {
+    button.querySelector('em').textContent = counts[button.dataset.label];
+    const selected = button.dataset.label === state.resultLabel;
+    button.classList.toggle('selected', selected);
+    button.setAttribute('aria-selected', String(selected));
+  });
+
+  const scoreNode = el('#compositeScore');
+  if (fresh) animateNumber(scoreNode, score); else scoreNode.textContent = scoreText(score);
+  el('#resultProfile').textContent = `${sportNames[profile.sport]} · ${levelFull[profile.level]} · ${genderNames[profile.gender]}`;
+  el('#resultCulture').textContent = profile.culture;
+  el('#resultSportScore').textContent = profile.sportScore;
+  el('#scoreFormula').textContent = `${profile.culture} ÷ 6 × 30% + ${profile.sportScore} × 70% = ${scoreText(score)}`;
+  const setBars = () => { el('#cultureBar').style.width = `${(profile.culture / 600) * 100}%`; el('#sportBar').style.width = `${profile.sportScore}%`; };
+  if (fresh) { el('#cultureBar').style.width = '0'; el('#sportBar').style.width = '0'; requestAnimationFrame(() => requestAnimationFrame(setBars)); } else setBars();
+  if (fresh) renderSpread(score, items);
+
+  const hints = { SAFE: '高于参考线 3 分及以上，且至少有 2 年数据', MATCH: '达到参考线，分差在 0—3 分之间', REACH: '低于参考线，差距在 3 分以内' };
+  el('#resultGroupHint').innerHTML = `<i class="spread-dot ${tierClass(state.resultLabel)}" style="position:static;margin:0;opacity:1;animation:none;width:8px;height:8px;border:0;box-shadow:none"></i>${hints[state.resultLabel]}`;
+
+  const visible = items.filter(item => item.label.code === state.resultLabel);
+  el('#resultList').innerHTML = visible.length
+    ? visible.map(resultCard).join('')
+    : emptyState('这一档暂时没有匹配院校', '可以切换其他分组，或去院校库看看更多学校', 'target', `<button type="button" class="btn-sm add" data-go-inline="schools">打开院校库</button>`);
+
+  const farNote = el('#farNote');
+  farNote.hidden = counts.FAR === 0;
+  farNote.textContent = `另有 ${counts.FAR} 所院校低于参考线 3 分以上，未列入冲稳保，可在院校库查看。`;
+
+  const verified = isVerified(profile.sport);
+  el('#spreadCaption').textContent = verified ? '近 3 年最低分均值' :'近年最低综合分 · 演示';
+  el('#resultDisclaimer').textContent = verified
+    ? `参考线取各校 ${BADMINTON_YEARS[0]}—${BADMINTON_YEARS.at(-1)} 年羽毛球一志愿最低综合分的平均值，计划人数为 2026 年简章数据，2027 简章发布后请以新简章为准。`
+    : '分组依据演示的近 3 年最低综合分参考线生成，不代表今年录取结果，请核对学校最新简章。';
+  const note = el('#resultNote');
+  note.hidden = !(profile.sport === 'badminton' && profile.gender === 'any');
+  note.innerHTML = `${icon('info')}<span>羽毛球大多男女分开录取，女子和男子的分数可能差 10 分以上。当前按较高的一侧计算，选择男子或女子计划后会更准。</span>`;
+
+  const bad = state.result.ineligible;
+  const box = el('#ineligible');
+  box.hidden = !bad.length;
+  box.innerHTML = bad.length ? `<div class="card-title"><h3>不符合报考条件（${bad.length}）</h3><small>按 2026 简章</small></div>
+    ${bad.map(({ school, reasons }) => `<button type="button" class="bad-row" data-detail="${school.id}"><b>${school.name}</b><small>${reasons.slice(0, 2).map(esc).join('；')}</small>${icon('right')}</button>`).join('')}` : '';
+}
+
+/* ============ 院校库 ============ */
+function highlight(text, keyword) {
+  if (!keyword) return esc(text);
+  const i = text.toLowerCase().indexOf(keyword);
+  if (i < 0) return esc(text);
+  return `${esc(text.slice(0, i))}<mark>${esc(text.slice(i, i + keyword.length))}</mark>${esc(text.slice(i + keyword.length))}`;
+}
+
+function renderSchools() {
+  const search = el('#schoolSearch').value.trim().toLowerCase();
+  el('#clearSearch').hidden = !search;
+  const list = schools.filter(s => (state.schoolFilter === 'all' || s.tags.includes(state.schoolFilter)) && (!search || s.name.toLowerCase().includes(search) || s.city.includes(search)));
+  const sport = currentSport(), gender = currentGender();
+  // 开设当前项目的院校排在前面，其余保持原顺序
+  list.sort((a, b) => (offerFor(a, sport, gender) ? 0 : 1) - (offerFor(b, sport, gender) ? 0 : 1));
+  el('#schoolCount').textContent = `${list.length} 所院校 · ${sportNames[sport]}参考线`;
+  el('#schoolDataTag').textContent = isVerified(sport) ? '已核对原始公告' : '演示数据';
+  el('#schoolDataTag').classList.toggle('verified', isVerified(sport));
+  const node = el('#schoolList');
+  node.classList.toggle('is-empty', !list.length);
+  node.innerHTML = list.length ? list.map(s => {
+    const offer = offerFor(s, sport, gender);
+    const label = labelFor(s.id);
+    const reasons = reasonsFor(s.id);
+    const saved = isSaved(s.id);
+    const stopped = sport === 'badminton' && badmintonData[s.id]?.stopped;
+    const sub = label ? `<small class="${label.diff >= 0 ? 'pos' : 'neg'}">${label.name === '差距较大' ? '差距大 ' : label.name + ' '}${signed(label.diff)}</small>`
+      : reasons ? `<small class="neg">不符合条件</small>` : `<small>${offer ? '参考线' : stopped ? '已停招' : '未开设'}</small>`;
+    return `<div class="row${offer ? '' : ' is-off'}" role="button" tabindex="0" data-detail="${s.id}" aria-label="查看${s.name}详情">
+      <span class="logo ${s.tags.includes('sport_univ') ? 'sport' : ''}" aria-hidden="true">${s.initials}</span>
+      <div class="school-name"><h3>${highlight(s.name, search)}${tagBadges(s)}</h3><p>${highlight(s.city, search)} · ${schoolType(s)}${offer ? ` · 计划 ${offer.plan} 人` : ''}</p></div>
+      <div class="row-line"><b>${offer ? scoreText(offer.line) : '—'}</b>${sub}</div>
+      <button type="button" class="row-mark ${saved ? 'on' : ''}" data-wish="${s.id}" aria-pressed="${saved}" aria-label="${saved ? '移出志愿表' : '加入志愿表'}">${icon('bookmark')}</button>
+    </div>`;
+  }).join('') : emptyState('没有找到对应院校', search ? `没有包含“${esc(search)}”的院校，换个关键词试试` : '试试其他院校类型', 'search', `<button type="button" class="btn-sm add" id="resetSearch">清空条件</button>`);
+}
+
+/* ============ 我的 ============ */
+function renderMine() {
+  const p = state.profile;
+  const card = el('#profileCard');
+  if (p) {
+    let score = '—';
+    try { score = scoreText(moneyScore(p.culture, p.sportScore)); } catch { /* ignore */ }
+    card.classList.add('has-stats');
+    card.innerHTML = `<div class="profile-row"><span class="avatar">${sportNames[p.sport].slice(0, 1)}</span><div class="profile-copy"><b>${sportNames[p.sport]} · ${levelFull[p.level]}</b><small>${genderNames[p.gender]} · 已保存在本机</small></div><button type="button" class="btn-sm ghost" id="editProfile">${icon('edit')}编辑</button></div>
+      <div class="profile-stats"><div><span>综合分</span><b class="accent">${score}</b></div><div><span>文化分</span><b>${p.culture}</b></div><div><span>专项分</span><b>${p.sportScore}</b></div></div>`;
+  } else {
+    card.classList.remove('has-stats');
+    card.innerHTML = `<span class="avatar">${icon('user')}</span><div class="profile-copy"><b>还没有体育档案</b><small>填写分数后会自动保存在本机</small></div><button type="button" class="btn-sm add" id="editProfile">去填写</button>`;
+  }
+
+  el('#wishlistCount').textContent = `${state.wishlist.length} / ${MAX_WISH}`;
+  const slots = [];
+  for (let i = 0; i < MAX_WISH; i++) {
+    const item = state.wishlist[i];
+    const school = item && schools.find(s => s.id === item.schoolId);
+    if (school) {
+      const label = item.sport === p?.sport ? labelFor(school.id) : null;
+      slots.push(`<div class="slot"><span class="slot-no">${i + 1}</span><button type="button" class="slot-body" data-detail="${school.id}" style="text-align:left"><small>第${i ? '二' : '一'}志愿 · ${sportNames[item.sport]}</small><b>${school.name}</b></button>${label ? `<span class="tier ${tierClass(label.code)}">${label.code === 'FAR' ? '差' : label.name}</span>` : ''}<button type="button" class="slot-remove" data-remove-wish="${school.id}" data-sport="${item.sport}">移除</button></div>`);
+    } else {
+      slots.push(`<button type="button" class="slot open" data-go-inline="${state.result ? 'result' : 'schools'}"><span class="slot-no">${i + 1}</span><span class="slot-body"><small>第${i ? '二' : '一'}志愿</small><b>${state.result ? '从选校结果中添加' : '从院校库中添加'}</b></span>${icon('plus')}</button>`);
+    }
+  }
+  el('#wishlist').innerHTML = slots.join('');
+}
+
+/* ============ 志愿表 ============ */
+function addWish(id, sport = currentSport()) {
+  const index = state.wishlist.findIndex(item => item.schoolId === id && item.sport === sport);
+  if (index >= 0) { state.wishlist.splice(index, 1); toast('已从志愿表移除'); }
+  else if (state.wishlist.length >= MAX_WISH) { toast('志愿表最多保存 2 所院校，请先移除一所', 'warn'); return false; }
+  else { state.wishlist.push({ schoolId: id, sport }); toast(`已加入第${state.wishlist.length === 1 ? '一' : '二'}志愿`); }
+  save('wishlist', state.wishlist);
+  refreshActive();
+  return true;
+}
+function refreshActive() {
+  const page = el('.page.active')?.dataset.page;
+  if (page === 'result' && state.result) renderAssessment();
+  if (page === 'schools') renderSchools();
+  if (page === 'mine') renderMine();
+}
+
+/* ============ 弹层内容 ============ */
+function showSchoolDetail(id) {
+  const school = schools.find(s => s.id === id); if (!school) return;
+  const label = labelFor(id);
+  const reasons = reasonsFor(id);
+  const saved = isSaved(id);
+  const full = !saved && state.wishlist.length >= MAX_WISH;
+  const mySport = state.profile?.sport;
+  const sport = currentSport(), gender = currentGender();
+  const offer = offerFor(school, sport, gender);
+  const bData = sport === 'badminton' ? badmintonData[school.id] : null;
+  const offers = !mySport || school.sport.includes(mySport);
+  const tags = school.sport.length ? school.sport.map(s => `<i class="${s === sport ? 'mine' : ''}">${sportNames[s]}</i>`).join('') : '<i>暂无</i>';
+  const genderLabel = { male: '男', female: '女', any: '不限' };
+  const history = bData ? BADMINTON_YEARS.map(year => {
+    const m = bData.mins[year];
+    const cells = !m ? '<em>无数据</em>' : ['male', 'female', 'any'].filter(g => m[g] != null).map(g => `<span><small>${genderLabel[g]}</small>${scoreText(m[g])}</span>`).join('');
+    return `<div class="hist-row"><b>${year}</b>${cells}</div>`;
+  }).join('') : '';
+  const planText = bData && !bData.stopped ? (bData.plan.any != null ? `不限 ${bData.plan.any} 人` : `男 ${bData.plan.male} 人 · 女 ${bData.plan.female} 人`) : '';
+  const cultureText = bData && !bData.stopped ? (state.profile && bData.culture[state.profile.level] != null
+    ? `${levelNames[state.profile.level]} ${bData.culture[state.profile.level]}`
+    : Object.entries(bData.culture).map(([lv, v]) => `${levelNames[lv]} ${v}`).join(' / ')) : '';
+  const genderHint = { male: '按男子计划', female: '按女子计划', any: '未选性别' }[gender];
+  const badmintonInfo = bData ? `
+      ${bData.stopped ? '' : `<div class="info-item"><span>报考条件</span><div>${levelFull[bData.level]}及以上 · 专项线 ${bData.sportLine}<small>文化线 ${cultureText}（2026 简章）</small></div></div>
+      <div class="info-item"><span>招生计划</span><div>${planText}<small>2026 简章 · ${bData.split ? '男女分开录取' : '男女合并录取'}</small></div></div>`}
+      <div class="info-item"><span>历年最低</span><div><div class="hist">${history}</div><small>一志愿拟录取最低综合分${offer ? `，${genderHint}取近 ${offer.years} 年平均为 ${scoreText(offer.line)}` : ''}</small></div></div>
+      ${(offer?.flags.length || bData.notes.length) ? `<div class="info-item"><span>注意</span><div>${[...(offer?.flags || []), ...bData.notes].map(t => `<small class="li">${esc(t)}</small>`).join('')}</div></div>` : ''}
+      <div class="info-item"><span>数据来源</span><div><div class="src-links">${sourceLinks(bData.sources)}</div><small>学校发布的原始公告，经体教联盟转载，${BADMINTON_UPDATED} 核对</small></div></div>` : '';
+  showModal(`
+    <div class="sheet-head"><span class="logo ${school.tags.includes('sport_univ') ? 'sport' : ''}">${school.initials}</span><div><h3 id="sheetTitle">${school.name}</h3><p>${school.city} · ${schoolType(school)}${tagBadges(school)}</p></div></div>
+    <div class="kv">
+      <div><span>参考线</span><b>${offer ? scoreText(offer.line) : '—'}</b></div>
+      <div><span>${label ? `我的分差 · ${label.name}` : '我的分差'}</span><b class="${label ? (label.diff >= 0 ? 'pos' : 'neg') : ''}">${label ? signed(label.diff) : '—'}</b></div>
+      <div><span>${bData ? '计划' : '今年计划'}</span><b>${offer ? offer.plan : '—'}<small>人</small></b></div>
+    </div>
+    ${reasons ? `<div class="note">${icon('info')}<span>不符合报考条件：${reasons.map(esc).join('；')}</span></div>` : ''}
+    ${bData?.stopped ? `<div class="note">${icon('info')}<span>该校 2026、2027 年招生简章均未列羽毛球项目，已停招。</span></div>` : ''}
+    <div class="info-list">
+      <div class="info-item"><span>招生项目</span><div class="sport-tags">${tags}</div></div>
+      ${bData ? badmintonInfo : offer ? `
+      <div class="info-item"><span>历年参考</span><div>近 ${offer.years} 年最低综合分参考线 ${scoreText(offer.line)}<small>${offer.risk}</small></div></div>
+      <div class="info-item"><span>数据来源</span><div>${offer.source}<small>演示来源字段，正式版需核验原始文件</small></div></div>` : ''}
+    </div>
+    ${!label && !reasons && !bData?.stopped && state.profile && !offers ? `<div class="note">${icon('info')}<span>该校暂未开设你的专项（${sportNames[mySport]}），加入前请核对简章。</span></div>` : ''}
+    ${!state.profile ? `<div class="note blue">${icon('info')}<span>先在首页填写分数，就能看到你和这所学校的分差。</span></div>` : ''}
+    <button type="button" class="btn-primary ${saved ? 'is-ghost' : full ? 'is-full' : ''}" data-wish="${school.id}" data-from-sheet>
+      <span>${saved ? '移出志愿表' : full ? '志愿表已满（2 / 2）' : '加入我的志愿表'}</span><i>${icon(saved ? 'close' : full ? 'info' : 'plus')}</i>
+    </button>
+    ${full ? `<p class="sheet-tip">可在“我的”中移除一所后再加入</p>` : ''}`);
+}
+
+function noticeModal() {
+  showModal(`<span class="sheet-kicker">关于破风</span><h3 id="sheetTitle">先把选校这件事做好</h3>
+    <p class="sheet-lead">这是一版可体验的原型，聚焦“输入分数 → 查看参考院校 → 整理志愿表”。</p>
+    <ul class="bullets">
+      <li>综合分按单招规则计算：文化分 ÷ 6 × 30% + 专项分 × 70%，保留两位小数。</li>
+      <li>羽毛球：${Object.values(badmintonData).filter(d => !d.stopped).length} 所院校的参考线取 ${BADMINTON_YEARS[0]}—${BADMINTON_YEARS.at(-1)} 年一志愿最低综合分的平均值，报考条件和计划人数取自 2026 年简章，每校详情页附原始公告链接。</li>
+      <li>冲、稳、保依据近年参考线生成，不代表今年录取结果。</li>
+      <li>分数和志愿表只保存在这台设备的浏览器中，不会上传。</li>
+      <li>正式报名和志愿请以体育单招 APP、中国运动文化教育网和高校招生简章为准。</li>
+    </ul>
+    <div class="note">${icon('info')}<span>田径、足球、篮球、武术套路、排球目前仍是演示数据，不能用于真实填报。</span></div>
+    <button type="button" class="btn-primary" id="modalGotIt"><span>知道了</span><i>${icon('check')}</i></button>`);
+}
+
+function certificationModal() {
+  showModal(`<span class="sheet-kicker">认证头衔 · V2 预览</span><h3 id="sheetTitle">让实力被看见</h3>
+    <p class="sheet-lead">未来可提交证书材料，经人工审核后，在昵称旁展示经过核验的头衔。</p>
+    <div class="cert-groups">
+      <div class="cert-group"><b>等级类</b><div class="sport-tags"><i>一级</i><i>健将</i><i>国际健将</i></div></div>
+      <div class="cert-group"><b>组合类</b><p>双料高手：两类不同项目二级及以上<br />三栖全能：三类不同项目二级及以上</p></div>
+      <div class="cert-group"><b>学业类</b><p>文武双全：高考文化总分达到当地特控线</p></div>
+    </div>
+    <div class="note blue">${icon('info')}<span>认证功能尚未开放，当前仅为设计预览。</span></div>
+    <button type="button" class="btn-primary" id="modalGotIt"><span>先去选校</span><i>${icon('arrow')}</i></button>`);
+}
+
+function timelineModal() {
+  const nodes = nodeStatus();
+  const nextIndex = nodes.findIndex(n => n.status === 'todo');
+  const badge = (n, i) => n.status === 'done' ? '已结束' : n.status === 'now' ? '进行中' : i === nextIndex ? `${n.days} 天后` : '未开始';
+  showModal(`<span class="sheet-kicker">2027 体育单招</span><h3 id="sheetTitle">报考时间线</h3>
+    <div class="timeline">${nodes.map((n, i) => `<div class="tl ${n.status === 'todo' && i === nextIndex ? 'next' : n.status}"><span class="tl-dot"></span><div class="tl-body"><b>${n.title}</b><span>${mmdd(n.startDate)} – ${mmdd(n.endDate)}</span></div><span class="tl-badge">${badge(n, i)}</span></div>`).join('')}</div>
+    <div class="note">${icon('info')}<span>具体时间请以官方最新公告为准。</span></div>`);
+}
+
+/* ============ 事件 ============ */
+el('#assessForm').addEventListener('submit', runAssessment);
+el('#assessForm').addEventListener('input', () => { updatePreview(); if (!el('#formError').hidden) clearFormError(); });
+el('#openNotice').addEventListener('click', noticeModal);
+el('#closeModal').addEventListener('click', closeModal);
+el('#modalBackdrop').addEventListener('click', e => { if (e.target === el('#modalBackdrop')) closeModal(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.row[data-detail]')) { e.preventDefault(); showSchoolDetail(e.target.dataset.detail); }
+});
+el('#schoolSearch').addEventListener('input', renderSchools);
+el('#clearSearch').addEventListener('click', () => { el('#schoolSearch').value = ''; renderSchools(); el('#schoolSearch').focus(); });
+el('#certNotice').addEventListener('click', certificationModal);
+el('#shareResult').addEventListener('click', () => toast('分享卡片已准备好（演示）'));
+el('#lastResult').addEventListener('click', () => { go('result'); renderAssessment(true); });
+all('[data-go]').forEach(button => button.addEventListener('click', () => {
+  const page = button.dataset.go;
+  if (page === 'assess') hydrateForm();
+  go(page);
+}));
+all('#schoolFilters .filter').forEach(button => button.addEventListener('click', () => {
+  state.schoolFilter = button.dataset.filter;
+  all('#schoolFilters .filter').forEach(item => { item.classList.toggle('active', item === button); item.setAttribute('aria-pressed', String(item === button)); });
+  renderSchools();
+}));
+el('#resultTabs').addEventListener('click', event => {
+  const button = event.target.closest('button[data-label]'); if (!button) return;
+  state.resultLabel = button.dataset.label; renderAssessment();
+});
+document.addEventListener('click', event => {
+  const t = event.target;
+  const wish = t.closest('[data-wish]');
+  if (wish) {
+    event.stopPropagation();
+    const changed = addWish(wish.dataset.wish);
+    if (wish.hasAttribute('data-from-sheet') && changed) closeModal();
+    return;
+  }
+  const remove = t.closest('[data-remove-wish]');
+  if (remove) { addWish(remove.dataset.removeWish, remove.dataset.sport); return; }
+  const detail = t.closest('[data-detail]');
+  if (detail) { showSchoolDetail(detail.dataset.detail); return; }
+  const inline = t.closest('[data-go-inline]');
+  if (inline) {
+    const page = inline.dataset.goInline;
+    go(page);
+    if (page === 'result' && state.result) renderAssessment(true);
+    return;
+  }
+  if (t.closest('#editProfile')) { hydrateForm(); go('assess'); setTimeout(() => el('#culture').focus({ preventScroll: true }), 300); return; }
+  if (t.closest('#resetSearch')) {
+    el('#schoolSearch').value = ''; state.schoolFilter = 'all';
+    all('#schoolFilters .filter').forEach(item => { const on = item.dataset.filter === 'all'; item.classList.toggle('active', on); item.setAttribute('aria-pressed', String(on)); });
+    renderSchools(); return;
+  }
+  const action = t.closest('[data-action]');
+  if (action) {
+    if (action.dataset.action === 'timeline') timelineModal();
+    if (action.dataset.action === 'about') noticeModal();
+    if (action.dataset.action === 'feedback') toast('纠错入口将在下一版开放', 'warn');
+    return;
+  }
+  if (t.closest('#modalGotIt')) { const goSchool = t.closest('#modalGotIt').textContent.includes('选校'); closeModal(); if (goSchool) go('assess'); }
+});
+
+hydrateForm();
+renderHome();
+
+</script>
+</body>
+</html>
