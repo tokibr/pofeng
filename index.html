@@ -85,7 +85,7 @@ main { padding: 0 16px calc(var(--tabbar-h) + var(--safe-b) + 28px); }
 /* ---------- 首页 ---------- */
 [data-page="assess"] { position: relative; }
 .home-wash {
-  position: absolute; inset: 0 -16px auto; height: 360px; z-index: 0; pointer-events: none;
+  position: absolute; top: 0; right: -16px; bottom: auto; left: -16px; height: 360px; z-index: 0; pointer-events: none;
   background:
     radial-gradient(120% 80% at 100% 0%, rgba(33, 82, 243, .16), transparent 60%),
     radial-gradient(90% 70% at 0% 10%, rgba(120, 190, 255, .18), transparent 65%);
@@ -402,6 +402,13 @@ mark { background: rgba(33, 82, 243, .12); color: var(--brand-ink); border-radiu
 .profile-stats b.accent { color: var(--brand); }
 .profile.has-stats { display: block; }
 .profile-row { display: flex; align-items: center; gap: 14px; }
+/* 档案卡就地编辑：输入框占据原来分数行的位置 */
+.profile.is-editing { display: block; }
+.profile-edit .score-grid { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line-2); }
+/* 按钮热区加大，点到图标也算点按钮 */
+#profileCard .btn-sm { position: relative; touch-action: manipulation; }
+#profileCard .btn-sm::after { content: ""; position: absolute; top: -6px; right: -6px; bottom: -6px; left: -6px; }
+#profileCard button .icon { pointer-events: none; }
 
 .section-head { display: flex; align-items: baseline; justify-content: space-between; margin: 26px 4px 10px; }
 .section-head h3 { font-size: 17px; font-weight: 600; }
@@ -433,7 +440,7 @@ mark { background: rgba(33, 82, 243, .12); color: var(--brand-ink); border-radiu
   box-shadow: 0 12px 28px rgba(15, 24, 52, .22); transition: transform .2s var(--ease);
 }
 .cert-card:active { transform: scale(.99); }
-.cert-card::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 14px); pointer-events: none; }
+.cert-card::before { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: repeating-linear-gradient(115deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 14px); pointer-events: none; }
 .cert-top { position: relative; display: flex; justify-content: space-between; font-size: 12px; color: rgba(255, 255, 255, .7); letter-spacing: .06em; }
 .cert-state { padding: 1px 8px; border-radius: 999px; background: rgba(255, 255, 255, .12); letter-spacing: 0; }
 .cert-main { position: relative; display: flex; align-items: center; gap: 14px; margin-top: 18px; }
@@ -474,7 +481,7 @@ mark { background: rgba(33, 82, 243, .12); color: var(--brand-ink); border-radiu
 body.on-result .tab[data-go="assess"] { color: var(--brand); }
 
 /* ---------- 底部弹层 ---------- */
-.sheet-backdrop { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center; background: rgba(10, 16, 30, .38); animation: fade .25s ease both; }
+.sheet-backdrop { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center; background: rgba(10, 16, 30, .38); animation: fade .25s ease both; }
 .sheet-backdrop[hidden] { display: none; }
 .sheet-backdrop.closing { animation: fade-out .22s ease both; }
 .sheet-backdrop.closing .sheet { animation: sheet-out .22s ease both; }
@@ -1178,7 +1185,7 @@ function go(page) {
   window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
   if (page === 'assess') renderHome();
   if (page === 'schools') renderSchools();
-  if (page === 'mine') renderMine();
+  if (page === 'mine') { editingProfile = false; renderMine(); }
 }
 
 /* ============ 首页 ============ */
@@ -1373,7 +1380,7 @@ function renderAssessment(fresh = false) {
   const verified = isVerified(profile.sport);
   el('#spreadCaption').textContent = verified ? '近 3 年最低分均值' :'近年最低综合分 · 演示';
   el('#resultDisclaimer').textContent = verified
-    ? `参考线取各校 ${BADMINTON_YEARS[0]}—${BADMINTON_YEARS.at(-1)} 年羽毛球一志愿最低综合分的平均值，计划人数为 2026 年简章数据，2027 简章发布后请以新简章为准。`
+    ? `参考线取各校 ${BADMINTON_YEARS[0]}—${BADMINTON_YEARS[BADMINTON_YEARS.length - 1]} 年羽毛球一志愿最低综合分的平均值，计划人数为 2026 年简章数据，2027 简章发布后请以新简章为准。`
     : '分组依据演示的近 3 年最低综合分参考线生成，不代表今年录取结果，请核对学校最新简章。';
   const note = el('#resultNote');
   note.hidden = !(profile.sport === 'badminton' && profile.gender === 'any');
@@ -1424,19 +1431,84 @@ function renderSchools() {
 }
 
 /* ============ 我的 ============ */
-function renderMine() {
+// 档案卡就地编辑：编辑时隐藏综合分，保存后按新分数重新计算并恢复显示。
+let editingProfile = false;
+const genderOptions = [['male', '男'], ['female', '女'], ['any', '全选']];
+
+function profileEditor(p) {
+  const radios = (name, options, cls = '') => options.map(([value, text]) => `<label${cls}><input type="radio" name="${name}" value="${value}"${value === p[name] ? ' checked' : ''} /><span>${text}</span></label>`).join('');
+  return `<form class="profile-edit" id="profileForm" novalidate>
+    <div class="profile-row"><span class="avatar">${icon('edit')}</span><div class="profile-copy"><b>编辑档案</b><small>保存后重新计算综合分</small></div><button type="button" class="btn-sm ghost" data-profile="cancel">取消</button></div>
+    <div class="score-grid">
+      <label class="score-field" for="pCulture"><span class="field-label">文化分</span><span class="score-box"><input id="pCulture" name="culture" type="number" min="0" max="600" step="1" inputmode="numeric" placeholder="输入" autocomplete="off" value="${esc(p.culture)}" /><em>/ 600</em></span></label>
+      <label class="score-field" for="pSportScore"><span class="field-label">专项分</span><span class="score-box"><input id="pSportScore" name="sportScore" type="number" min="0" max="100" step="0.01" inputmode="decimal" placeholder="输入" autocomplete="off" value="${esc(p.sportScore)}" /><em>/ 100</em></span></label>
+    </div>
+    <div class="field"><span class="field-label" id="pSportLabel">体育专项</span><div class="chips" role="radiogroup" aria-labelledby="pSportLabel">${radios('sport', Object.entries(sportNames), ' class="chip"')}</div></div>
+    <div class="field"><span class="field-label" id="pLevelLabel">运动等级</span><div class="seg" role="radiogroup" aria-labelledby="pLevelLabel">${radios('level', Object.entries(levelFull))}</div></div>
+    <div class="field"><span class="field-label" id="pGenderLabel">性别</span><div class="seg" role="radiogroup" aria-labelledby="pGenderLabel">${radios('gender', genderOptions)}</div></div>
+    <p class="form-error" id="profileError" role="alert" hidden></p>
+    <button type="submit" class="btn-primary"><span>保存</span><i>${icon('check')}</i></button>
+  </form>`;
+}
+
+function renderProfileCard() {
   const p = state.profile;
   const card = el('#profileCard');
-  if (p) {
+  const editing = Boolean(p) && editingProfile;
+  card.classList.toggle('has-stats', Boolean(p) && !editing);
+  card.classList.toggle('is-editing', editing);
+  if (editing) {
+    card.innerHTML = profileEditor(p);
+  } else if (p) {
     let score = '—';
     try { score = scoreText(moneyScore(p.culture, p.sportScore)); } catch { /* ignore */ }
-    card.classList.add('has-stats');
-    card.innerHTML = `<div class="profile-row"><span class="avatar">${sportNames[p.sport].slice(0, 1)}</span><div class="profile-copy"><b>${sportNames[p.sport]} · ${levelFull[p.level]}</b><small>${genderNames[p.gender]} · 已保存在本机</small></div><button type="button" class="btn-sm ghost" id="editProfile">${icon('edit')}编辑</button></div>
+    card.innerHTML = `<div class="profile-row"><span class="avatar">${sportNames[p.sport].slice(0, 1)}</span><div class="profile-copy"><b>${sportNames[p.sport]} · ${levelFull[p.level]}</b><small>${genderNames[p.gender]} · 已保存在本机</small></div><button type="button" class="btn-sm ghost" id="editProfile" data-profile="edit">${icon('edit')}编辑</button></div>
       <div class="profile-stats"><div><span>综合分</span><b class="accent">${score}</b></div><div><span>文化分</span><b>${p.culture}</b></div><div><span>专项分</span><b>${p.sportScore}</b></div></div>`;
   } else {
-    card.classList.remove('has-stats');
-    card.innerHTML = `<span class="avatar">${icon('user')}</span><div class="profile-copy"><b>还没有体育档案</b><small>填写分数后会自动保存在本机</small></div><button type="button" class="btn-sm add" id="editProfile">去填写</button>`;
+    card.innerHTML = `<span class="avatar">${icon('user')}</span><div class="profile-copy"><b>还没有体育档案</b><small>填写分数后会自动保存在本机</small></div><button type="button" class="btn-sm add" data-profile="fill">去填写</button>`;
   }
+}
+
+function showProfileError(message, fieldId) {
+  const node = el('#profileError');
+  node.innerHTML = `${icon('info')}<span>${esc(message)}</span>`;
+  node.hidden = false;
+  all('#profileCard .score-field').forEach(f => f.classList.remove('invalid'));
+  const input = el(`#${fieldId}`);
+  const field = input.closest('.score-field');
+  void field.offsetWidth; field.classList.add('invalid');
+  input.focus();
+}
+
+// 校验和计算与首页“生成选校参考”相同（moneyScore / assess），只是保存后留在当前页。
+function saveProfile() {
+  const form = el('#profileForm'); if (!form) return;
+  const checked = name => form.querySelector(`[name="${name}"]:checked`)?.value;
+  const culture = el('#pCulture').value.trim(), sportScore = el('#pSportScore').value.trim();
+  if (culture === '') return showProfileError('请填写文化分', 'pCulture');
+  if (sportScore === '') return showProfileError('请填写专项分', 'pSportScore');
+  const profile = { sport: checked('sport'), culture: Number(culture), sportScore: Number(sportScore), level: checked('level'), gender: checked('gender') };
+  try {
+    state.result = assess(profile);
+  } catch (error) {
+    return showProfileError(error.message, error.message.startsWith('文化分') ? 'pCulture' : 'pSportScore');
+  }
+  state.profile = profile; save('profile', profile);
+  state.resultLabel = 'SAFE';
+  editingProfile = false;
+  renderMine();
+  if (el('#profileCard').getBoundingClientRect().top < 0) window.scrollTo(0, 0);
+  toast('综合分已更新');
+  // 同步首页表单，回到选校页时是新分数
+  clearFormError(); hydrateForm();
+  el('#saveState').textContent = '已保存到本机，下次打开自动带出';
+  el('#saveState').parentElement.classList.add('saved');
+}
+
+function renderMine() {
+  // 编辑中只刷新志愿表，保留正在填写的内容
+  if (!editingProfile) renderProfileCard();
+  const p = state.profile;
 
   el('#wishlistCount').textContent = `${state.wishlist.length} / ${MAX_WISH}`;
   const slots = [];
@@ -1528,7 +1600,7 @@ function noticeModal() {
     <p class="sheet-lead">这是一版可体验的原型，聚焦“输入分数 → 查看参考院校 → 整理志愿表”。</p>
     <ul class="bullets">
       <li>综合分按单招规则计算：文化分 ÷ 6 × 30% + 专项分 × 70%，保留两位小数。</li>
-      <li>羽毛球：${Object.values(badmintonData).filter(d => !d.stopped).length} 所院校的参考线取 ${BADMINTON_YEARS[0]}—${BADMINTON_YEARS.at(-1)} 年一志愿最低综合分的平均值，报考条件和计划人数取自 2026 年简章，每校详情页附原始公告链接。</li>
+      <li>羽毛球：${Object.values(badmintonData).filter(d => !d.stopped).length} 所院校的参考线取 ${BADMINTON_YEARS[0]}—${BADMINTON_YEARS[BADMINTON_YEARS.length - 1]} 年一志愿最低综合分的平均值，报考条件和计划人数取自 2026 年简章，每校详情页附原始公告链接。</li>
       <li>冲、稳、保依据近年参考线生成，不代表今年录取结果。</li>
       <li>分数和志愿表只保存在这台设备的浏览器中，不会上传。</li>
       <li>正式报名和志愿请以体育单招 APP、中国运动文化教育网和高校招生简章为准。</li>
@@ -1583,12 +1655,31 @@ all('#schoolFilters .filter').forEach(button => button.addEventListener('click',
   all('#schoolFilters .filter').forEach(item => { item.classList.toggle('active', item === button); item.setAttribute('aria-pressed', String(item === button)); });
   renderSchools();
 }));
+// 档案卡：直接绑在卡片上（内容会整块重绘），点到图标或文字也能识别到按钮
+const profileCard = el('#profileCard');
+profileCard.addEventListener('click', event => {
+  const node = event.target.nodeType === 1 ? event.target : event.target.parentElement;
+  const button = node && node.closest('[data-profile]');
+  if (!button) return;
+  const action = button.dataset.profile;
+  if (action === 'fill') { go('assess'); return; }
+  if (action === 'edit') editingProfile = true;
+  if (action === 'cancel') editingProfile = false;
+  renderProfileCard();
+});
+profileCard.addEventListener('submit', event => { event.preventDefault(); saveProfile(); });
+profileCard.addEventListener('input', () => {
+  const node = el('#profileError');
+  if (node && !node.hidden) { node.hidden = true; all('#profileCard .score-field').forEach(f => f.classList.remove('invalid')); }
+});
 el('#resultTabs').addEventListener('click', event => {
   const button = event.target.closest('button[data-label]'); if (!button) return;
   state.resultLabel = button.dataset.label; renderAssessment();
 });
 document.addEventListener('click', event => {
-  const t = event.target;
+  // 部分 iOS WebKit 会把文字节点当作点击目标，先换成所在元素
+  const t = event.target.nodeType === 1 ? event.target : event.target.parentElement;
+  if (!t) return;
   const wish = t.closest('[data-wish]');
   if (wish) {
     event.stopPropagation();
@@ -1607,7 +1698,6 @@ document.addEventListener('click', event => {
     if (page === 'result' && state.result) renderAssessment(true);
     return;
   }
-  if (t.closest('#editProfile')) { hydrateForm(); go('assess'); setTimeout(() => el('#culture').focus({ preventScroll: true }), 300); return; }
   if (t.closest('#resetSearch')) {
     el('#schoolSearch').value = ''; state.schoolFilter = 'all';
     all('#schoolFilters .filter').forEach(item => { const on = item.dataset.filter === 'all'; item.classList.toggle('active', on); item.setAttribute('aria-pressed', String(on)); });
