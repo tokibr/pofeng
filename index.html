@@ -61,7 +61,7 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 body.modal-open { overflow: hidden; }
-button, input { font: inherit; color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; background: none; padding: 0; }
 h1, h2, h3, p { margin: 0; }
 .svg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
@@ -564,6 +564,43 @@ body.on-result .tab[data-go="assess"] { color: var(--brand); }
 .tl.next .tl-badge { background: var(--brand-soft); color: var(--brand); }
 .tl.now .tl-badge { background: var(--reach-soft); color: var(--reach); }
 
+/* ---------- 分享卡片 ---------- */
+.share-preview { display: flex; justify-content: center; margin-top: 16px; padding: 14px; border-radius: var(--r-md); background: var(--surface-2); }
+.share-preview img { display: block; width: auto; max-width: 100%; max-height: 46vh; border-radius: 12px; box-shadow: 0 1px 2px rgba(15, 26, 46, .06), 0 8px 24px rgba(15, 26, 46, .1); -webkit-touch-callout: default; }
+.share-field { margin-top: 16px; }
+.check { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 8px; font-size: 14px; color: var(--ink); cursor: pointer; }
+.check input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--brand); }
+.check small { display: block; font-size: 12px; color: var(--ink-3); }
+.sheet .btn-primary + .btn-primary { margin-top: 10px; }
+
+/* ---------- 数据纠错 ---------- */
+.link-btn { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: -10px; color: var(--brand); font-size: 13px; font-weight: 600; }
+.fb-form { margin-top: 18px; }
+.fb-form .field { margin-top: 18px; }
+.fb-field { display: block; margin-top: 18px; }
+.fb-form > .fb-field:first-child { margin-top: 0; }
+.fb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+.fb-grid .fb-field { margin-top: 0; min-width: 0; }
+.field-label small { margin-left: 6px; font-size: 12px; font-weight: 400; color: var(--ink-3); }
+.fb-input {
+  display: block; width: 100%; min-height: 48px; margin: 0; padding: 12px 14px; border: 0; border-radius: var(--r-sm); outline: 0;
+  background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); font-size: 16px; line-height: 1.4; color: var(--ink);
+  -webkit-appearance: none; appearance: none; transition: box-shadow .2s, background .2s;
+}
+.fb-input:focus { background: #fff; box-shadow: inset 0 0 0 1.5px var(--brand), 0 0 0 4px rgba(33, 82, 243, .1); }
+.fb-input::placeholder { color: var(--ink-3); }
+textarea.fb-input { min-height: 96px; resize: vertical; line-height: 1.6; }
+select.fb-input {
+  padding-right: 36px; text-overflow: ellipsis; white-space: nowrap;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a93a5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center; background-size: 16px;
+}
+.fb-field.invalid .fb-input { background-color: #fff; box-shadow: inset 0 0 0 1.5px var(--danger), 0 0 0 4px rgba(217, 58, 58, .08); }
+.fb-text {
+  margin: 14px 0 0; padding: 12px 14px; border-radius: var(--r-sm); background: var(--surface-2); font-family: var(--font); font-size: 14px;
+  line-height: 1.7; color: var(--ink); white-space: pre-wrap; word-break: break-all; -webkit-user-select: text; user-select: text;
+}
+
 /* ---------- 轻提示 ---------- */
 .toast {
   position: fixed; left: 50%; bottom: calc(var(--tabbar-h) + var(--safe-b) + 16px); z-index: 60; display: flex; align-items: center; gap: 8px;
@@ -712,7 +749,7 @@ body.modal-open .toast { bottom: auto; top: calc(16px + env(safe-area-inset-top,
           <svg class="icon node-arrow"><use href="#i-right"/></svg>
         </button>
 
-        <p class="disclaimer">羽毛球院校数据已按各校 2024—2026 年简章和录取公示核对；其他项目为演示数据。真实填报请以官方简章为准。</p>
+        <p class="disclaimer">羽毛球院校数据已按各校最新简章和 2024—2026 年录取公示核对；其他项目为演示数据。真实填报请以官方简章为准。</p>
       </section>
 
       <!-- 结果页 -->
@@ -825,18 +862,18 @@ body.modal-open .toast { bottom: auto; top: calc(16px + env(safe-area-inset-top,
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script>
-/* ============ 羽毛球招生数据（核对于 2026-12-21） ============
- * 来源：各校 2026 年招生简章，2024—2026 年一志愿拟录取公示 / 录取分数线公示。
+/* ============ 羽毛球招生数据（核对于 2026-12-23） ============
+ * 来源：各校最新招生简章（2026 或 2027 年），2024—2026 年一志愿拟录取公示 / 录取分数线公示。
  * 原始文件为学校发布的公告，经“体教联盟”（univsport.com）转载，链接见 sources。
  * mins：一志愿拟录取最低综合分。学校公布了分数线的用官方值，否则由拟录取名单逐条核对得出。
  *   { male, female } = 当年男女分开录取；{ any } = 当年不分男女录取。缺失的年份 = 无数据或当年无人录取。
  * culture：各等级适用的学校文化线（简章写明一级降 30、健将降 50 的已展开）。缺少某等级 = 该等级不能报考。
- * plan：2026 年计划人数（2027 简章多数未发布）。
+ * plan：最新简章的计划人数。brochure：该简章的年份，未写 = 2026（该校 2027 简章还未发布或未收录）。
  */
 const UNIV = id => `https://www.univsport.com/index.php?m=m&c=arc&a=arc_detail&id=${id}&show_tb=Y`;
 const cultureFrom = (base, l1 = 30, master = 50) => ({ L2: base, L1: base - l1, MASTER: base - master });
 
-const BADMINTON_UPDATED = '2026-12-21';
+const BADMINTON_UPDATED = '2026-12-23';
 const BADMINTON_YEARS = [2024, 2025, 2026];
 
 const badmintonData = {
@@ -907,10 +944,10 @@ const badmintonData = {
     sources: [['2026 招生简章', 15140], ['2026 一志愿分数线', 15344], ['2026 二志愿分数线', 15520], ['2025 分数线及名单', 14279], ['2024 分数线及名单', 13571]]
   },
   hbtu: {
-    level: 'L2', split: false, plan: { any: 18 }, culture: cultureFrom(180), sportLine: 40,
+    level: 'L2', split: false, brochure: 2027, plan: { any: 16 }, culture: cultureFrom(180), sportLine: 40,
     mins: { 2025: { any: 45.35 }, 2026: { any: 40.97 } },
-    notes: ['未找到 2024 年羽毛球录取数据'],
-    sources: [['2026 招生简章', 14745], ['2026 拟录取', 15466], ['2025 拟录取', 14285]]
+    notes: ['未找到 2024 年羽毛球录取数据', '2027 计划 16 人，比 2026 年少 2 人'],
+    sources: [['2027 招生简章', 15830], ['2026 招生简章', 14745], ['2026 拟录取', 15466], ['2025 拟录取', 14285]]
   },
   hebtu: {
     level: 'L1', split: false, plan: { any: 4 }, culture: cultureFrom(210), sportLine: 55,
@@ -937,10 +974,10 @@ const badmintonData = {
     sources: [['2026 招生简章', 15007], ['2026 拟录取', 15427], ['2025 拟录取', 14353], ['2024 拟录取', 13637]]
   },
   hrbnu: {
-    level: 'L2', split: false, plan: { any: 6 }, culture: cultureFrom(180), sportLine: 60,
+    level: 'L2', split: false, brochure: 2027, plan: { any: 6 }, culture: cultureFrom(180), sportLine: 60,
     mins: { 2025: { any: 53.92 }, 2026: { any: 71.33 } },
     notes: ['2024 年未招羽毛球', '男女合并录取'],
-    sources: [['2026 招生简章', 14758], ['2026 分数线', 15659], ['2025 拟录取', 14498], ['2024 拟录取', 13592]]
+    sources: [['2027 招生简章', 15834], ['2026 招生简章', 14758], ['2026 分数线', 15659], ['2025 拟录取', 14498], ['2024 拟录取', 13592]]
   },
   ecnu: {
     level: 'L1', split: true, plan: { male: 3, female: 2 }, culture: cultureFrom(180), sportLine: 75,
@@ -1137,6 +1174,11 @@ const isSaved = id => state.wishlist.some(item => item.schoolId === id && item.s
 const labelFor = id => state.result?.items.find(item => item.school.id === id)?.label;
 const reasonsFor = id => state.result?.ineligible.find(item => item.school.id === id)?.reasons;
 const sourceLinks = sources => sources.map(([text, id]) => `<a href="${UNIV(id)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`).join('');
+// 计划人数所依据的简章年份（只用于展示，不参与计算）；还没收录 2027 简章的学校仍按 2026 简章
+const NEXT_BROCHURE = 2027;
+const brochureYear = data => data?.brochure || 2026;
+const brochureCount = () => Object.values(badmintonData).filter(d => !d.stopped && brochureYear(d) >= NEXT_BROCHURE).length;
+const planLabel = data => data.plan.any != null ? `不限 ${data.plan.any} 人` : `男 ${data.plan.male} 人 · 女 ${data.plan.female} 人`;
 
 function emptyState(title, description, iconName = 'search', action = '') {
   return `<div class="empty"><span class="empty-icon">${icon(iconName)}</span><b>${title}</b><small>${description}</small>${action}</div>`;
@@ -1155,8 +1197,9 @@ function toast(message, tone = 'ok') {
 /* ============ 弹层 ============ */
 let lastFocus = null;
 function showModal(html) {
-  lastFocus = document.activeElement;
   const backdrop = el('#modalBackdrop');
+  // 弹层里换内容（详情 → 纠错）时保留最初打开弹层的元素，关闭后焦点回到那里
+  if (backdrop.hidden) lastFocus = document.activeElement;
   el('#modalContent').innerHTML = html;
   backdrop.classList.remove('closing');
   backdrop.hidden = false;
@@ -1317,7 +1360,7 @@ function resultCard(item) {
     <div class="compare">
       <div><span>参考线</span><b>${scoreText(offer.line)}</b></div>
       <div><span>我的分差</span><b class="${label.diff >= 0 ? 'pos' : 'neg'}">${signed(label.diff)}</b></div>
-      <div><span>计划</span><b>${offer.plan}<small>人</small></b></div>
+      <div><span>${offer.data ? `${brochureYear(offer.data)} 计划` : '计划'}</span><b>${offer.plan}<small>人</small></b></div>
     </div>
     <div class="school-foot">
       <span class="risk">${icon('info')}<span>${offer.years} 年数据 · ${esc(offer.risk)}</span></span>
@@ -1380,7 +1423,7 @@ function renderAssessment(fresh = false) {
   const verified = isVerified(profile.sport);
   el('#spreadCaption').textContent = verified ? '近 3 年最低分均值' :'近年最低综合分 · 演示';
   el('#resultDisclaimer').textContent = verified
-    ? `参考线取各校 ${BADMINTON_YEARS[0]}—${BADMINTON_YEARS[BADMINTON_YEARS.length - 1]} 年羽毛球一志愿最低综合分的平均值，计划人数为 2026 年简章数据，2027 简章发布后请以新简章为准。`
+    ? `参考线取各校 ${BADMINTON_YEARS[0]}—${BADMINTON_YEARS[BADMINTON_YEARS.length - 1]} 年羽毛球一志愿最低综合分的平均值。计划人数：${brochureCount()} 所学校已按 ${NEXT_BROCHURE} 简章更新，其余仍是 2026 年计划，请以各校最新简章为准。`
     : '分组依据演示的近 3 年最低综合分参考线生成，不代表今年录取结果，请核对学校最新简章。';
   const note = el('#resultNote');
   note.hidden = !(profile.sport === 'badminton' && profile.gender === 'any');
@@ -1389,7 +1432,7 @@ function renderAssessment(fresh = false) {
   const bad = state.result.ineligible;
   const box = el('#ineligible');
   box.hidden = !bad.length;
-  box.innerHTML = bad.length ? `<div class="card-title"><h3>不符合报考条件（${bad.length}）</h3><small>按 2026 简章</small></div>
+  box.innerHTML = bad.length ? `<div class="card-title"><h3>不符合报考条件（${bad.length}）</h3><small>按各校最新简章</small></div>
     ${bad.map(({ school, reasons }) => `<button type="button" class="bad-row" data-detail="${school.id}"><b>${school.name}</b><small>${reasons.slice(0, 2).map(esc).join('；')}</small>${icon('right')}</button>`).join('')}` : '';
 }
 
@@ -1561,23 +1604,25 @@ function showSchoolDetail(id) {
     const cells = !m ? '<em>无数据</em>' : ['male', 'female', 'any'].filter(g => m[g] != null).map(g => `<span><small>${genderLabel[g]}</small>${scoreText(m[g])}</span>`).join('');
     return `<div class="hist-row"><b>${year}</b>${cells}</div>`;
   }).join('') : '';
-  const planText = bData && !bData.stopped ? (bData.plan.any != null ? `不限 ${bData.plan.any} 人` : `男 ${bData.plan.male} 人 · 女 ${bData.plan.female} 人`) : '';
+  const planText = bData && !bData.stopped ? planLabel(bData) : '';
   const cultureText = bData && !bData.stopped ? (state.profile && bData.culture[state.profile.level] != null
     ? `${levelNames[state.profile.level]} ${bData.culture[state.profile.level]}`
     : Object.entries(bData.culture).map(([lv, v]) => `${levelNames[lv]} ${v}`).join(' / ')) : '';
   const genderHint = { male: '按男子计划', female: '按女子计划', any: '未选性别' }[gender];
+  const by = brochureYear(bData);
+  const planNote = by >= NEXT_BROCHURE ? `${by} 简章` : `暂按 ${by} 简章，${NEXT_BROCHURE} 简章还未收录`;
   const badmintonInfo = bData ? `
-      ${bData.stopped ? '' : `<div class="info-item"><span>报考条件</span><div>${levelFull[bData.level]}及以上 · 专项线 ${bData.sportLine}<small>文化线 ${cultureText}（2026 简章）</small></div></div>
-      <div class="info-item"><span>招生计划</span><div>${planText}<small>2026 简章 · ${bData.split ? '男女分开录取' : '男女合并录取'}</small></div></div>`}
+      ${bData.stopped ? '' : `<div class="info-item"><span>报考条件</span><div>${levelFull[bData.level]}及以上 · 专项线 ${bData.sportLine}<small>文化线 ${cultureText}（${by} 简章）</small></div></div>
+      <div class="info-item"><span>招生计划</span><div>${planText}<small>${planNote} · ${bData.split ? '男女分开录取' : '男女合并录取'}</small></div></div>`}
       <div class="info-item"><span>历年最低</span><div><div class="hist">${history}</div><small>一志愿拟录取最低综合分${offer ? `，${genderHint}取近 ${offer.years} 年平均为 ${scoreText(offer.line)}` : ''}</small></div></div>
       ${(offer?.flags.length || bData.notes.length) ? `<div class="info-item"><span>注意</span><div>${[...(offer?.flags || []), ...bData.notes].map(t => `<small class="li">${esc(t)}</small>`).join('')}</div></div>` : ''}
-      <div class="info-item"><span>数据来源</span><div><div class="src-links">${sourceLinks(bData.sources)}</div><small>学校发布的原始公告，经体教联盟转载，${BADMINTON_UPDATED} 核对</small></div></div>` : '';
+      <div class="info-item"><span>数据来源</span><div><div class="src-links">${sourceLinks(bData.sources)}</div><small>学校发布的原始公告，经体教联盟转载，${BADMINTON_UPDATED} 核对</small><button type="button" class="link-btn" data-feedback="${school.id}">数据有误？去纠错</button></div></div>` : '';
   showModal(`
     <div class="sheet-head"><span class="logo ${school.tags.includes('sport_univ') ? 'sport' : ''}">${school.initials}</span><div><h3 id="sheetTitle">${school.name}</h3><p>${school.city} · ${schoolType(school)}${tagBadges(school)}</p></div></div>
     <div class="kv">
       <div><span>参考线</span><b>${offer ? scoreText(offer.line) : '—'}</b></div>
       <div><span>${label ? `我的分差 · ${label.name}` : '我的分差'}</span><b class="${label ? (label.diff >= 0 ? 'pos' : 'neg') : ''}">${label ? signed(label.diff) : '—'}</b></div>
-      <div><span>${bData ? '计划' : '今年计划'}</span><b>${offer ? offer.plan : '—'}<small>人</small></b></div>
+      <div><span>${bData ? (bData.stopped ? '计划' : `${by} 计划`) : '今年计划'}</span><b>${offer ? offer.plan : '—'}<small>人</small></b></div>
     </div>
     ${reasons ? `<div class="note">${icon('info')}<span>不符合报考条件：${reasons.map(esc).join('；')}</span></div>` : ''}
     ${bData?.stopped ? `<div class="note">${icon('info')}<span>该校 2026、2027 年招生简章均未列羽毛球项目，已停招。</span></div>` : ''}
@@ -1600,7 +1645,7 @@ function noticeModal() {
     <p class="sheet-lead">这是一版可体验的原型，聚焦“输入分数 → 查看参考院校 → 整理志愿表”。</p>
     <ul class="bullets">
       <li>综合分按单招规则计算：文化分 ÷ 6 × 30% + 专项分 × 70%，保留两位小数。</li>
-      <li>羽毛球：${Object.values(badmintonData).filter(d => !d.stopped).length} 所院校的参考线取 ${BADMINTON_YEARS[0]}—${BADMINTON_YEARS[BADMINTON_YEARS.length - 1]} 年一志愿最低综合分的平均值，报考条件和计划人数取自 2026 年简章，每校详情页附原始公告链接。</li>
+      <li>羽毛球：${Object.values(badmintonData).filter(d => !d.stopped).length} 所院校的参考线取 ${BADMINTON_YEARS[0]}—${BADMINTON_YEARS[BADMINTON_YEARS.length - 1]} 年一志愿最低综合分的平均值，报考条件和计划人数取自各校最新简章（${brochureCount()} 所已更新到 ${NEXT_BROCHURE} 年，其余为 2026 年），每校详情页附原始公告链接。</li>
       <li>冲、稳、保依据近年参考线生成，不代表今年录取结果。</li>
       <li>分数和志愿表只保存在这台设备的浏览器中，不会上传。</li>
       <li>正式报名和志愿请以体育单招 APP、中国运动文化教育网和高校招生简章为准。</li>
@@ -1630,6 +1675,311 @@ function timelineModal() {
     <div class="note">${icon('info')}<span>具体时间请以官方最新公告为准。</span></div>`);
 }
 
+/* ============ 复制文字 ============ */
+// 先用剪贴板接口；不可用时（部分 App 内置浏览器）退回 execCommand。两种都失败时返回 false，由调用方提示手动复制。
+function legacyCopy(text) {
+  const area = document.createElement('textarea');
+  area.value = text; area.setAttribute('readonly', '');
+  area.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px';
+  document.body.appendChild(area);
+  area.select(); area.setSelectionRange(0, text.length);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch { ok = false; }
+  area.remove();
+  return ok;
+}
+function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).then(() => true, () => legacyCopy(text));
+  return Promise.resolve(legacyCopy(text));
+}
+const todayText = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
+/* ============ 分享结果卡片（F-11） ============ */
+// 卡片只放综合分；文化分、专项分要用户勾选才显示（默认不勾）。
+const SHARE_URL = 'https://tokibr.github.io/pofeng/';
+const DISCLAIMER = '结果基于历年公开录取数据计算，只作为参考，不代表今年的录取结果。请以高校招生简章和官方发布的信息为准。';
+const TIERS = [['REACH', '冲', '#ef6a2f', '#fff1e9'], ['MATCH', '稳', '#2152f3', '#ebf0ff'], ['SAFE', '保', '#0d9b6c', '#e6f6ef']];
+const CARD_FONT = '-apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
+const CARD_NUM = `ui-rounded, "SF Pro Rounded", "SF Pro Display", "DIN Alternate", "Helvetica Neue", ${CARD_FONT}`;
+const isWeChat = /MicroMessenger/i.test(navigator.userAgent);
+const canShareFiles = (() => { try { return Boolean(navigator.canShare?.({ files: [new File([''], 'a.png', { type: 'image/png' })] })); } catch { return false; } })();
+let shareData = null, shareFile = null, shareToken = 0;
+
+function shareSummary() {
+  const tier = el('#modalContent [name="shareTier"]:checked')?.value || state.resultLabel;
+  const { score, items } = state.result, p = state.profile;
+  return {
+    p, score, tier, tierName: TIERS.find(t => t[0] === tier)[1], counts: countTiers(items),
+    tierTotal: items.filter(i => i.label.code === tier).length, top: items.filter(i => i.label.code === tier).slice(0, 3),
+    showRaw: Boolean(el('#shareRaw')?.checked), verified: isVerified(p.sport), anyGender: p.sport === 'badminton' && p.gender === 'any',
+    date: todayText(), profileText: `${sportNames[p.sport]} · ${levelFull[p.level]} · ${genderNames[p.gender]}`
+  };
+}
+
+function shareBasis(s) {
+  const years = `${BADMINTON_YEARS[0]}—${BADMINTON_YEARS[BADMINTON_YEARS.length - 1]}`;
+  return (s.verified ? `参考线：各校 ${years} 年一志愿最低综合分的平均值，数据核对于 ${BADMINTON_UPDATED}。` : '注意：该项目的参考线是演示数据，不能用于真实填报。')
+    + (s.anyGender ? '未选性别，男女分开录取的学校按较高的一侧计算。' : '');
+}
+
+function drawShareCard(s) {
+  const W = 375, SCALE = 2, PAD = 24, MAX_H = 1600;
+  const draft = document.createElement('canvas');
+  draft.width = W * SCALE; draft.height = MAX_H * SCALE;   // 先画在高画布上，最后按内容高度裁切
+  const ctx = draft.getContext('2d');
+  ctx.scale(SCALE, SCALE);
+  const setFont = (size, weight = 400, family = CARD_FONT) => { ctx.font = `${weight} ${size}px ${family}`; };
+  const write = (str, x, y, { size = 14, weight = 400, color = '#0f1a2e', align = 'left', family } = {}) => {
+    setFont(size, weight, family); ctx.fillStyle = color; ctx.textAlign = align; ctx.fillText(str, x, y);
+    return ctx.measureText(str).width;
+  };
+  const box = (x, y, w, h, r, fill, stroke) => {
+    ctx.beginPath(); ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
+  };
+  // 换行：标点不放行首；数字、日期不拆开；行尾 3 个字以内有逗号句号时，从标点后面换行
+  const wrap = (str, maxW, size) => {
+    setFont(size);
+    const NO_START = '，。、；：！？）”', BREAK_AFTER = '，。；：！？', WORD = /[0-9A-Za-z.:/%—-]/;
+    const out = []; let line = [];
+    for (const ch of str) {
+      if (!line.length || NO_START.includes(ch) || ctx.measureText(line.join('') + ch).width <= maxW) { line.push(ch); continue; }
+      let cut = line.length;
+      if (WORD.test(ch)) {
+        let k = cut;
+        while (k > 0 && WORD.test(line[k - 1])) k--;
+        if (k > 0 && line.length - k <= 12) cut = k;   // 很长的数字串或整行都是数字时只能硬断
+      }
+      let p = cut - 1;
+      while (p >= 0 && !BREAK_AFTER.includes(line[p])) p--;
+      if (p >= 0 && cut - (p + 1) <= 3) cut = p + 1;
+      while (cut < line.length && NO_START.includes(line[cut])) cut++;
+      out.push(line.slice(0, cut).join('').trimEnd());
+      line = line.slice(cut).concat(ch);
+      while (line[0] === ' ') line.shift();
+    }
+    if (line.length) out.push(line.join(''));
+    return out;
+  };
+  const rule = y => { ctx.fillStyle = '#eef1f5'; ctx.fillRect(PAD, y, W - PAD * 2, 1); };
+
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, MAX_H);
+  const band = ctx.createLinearGradient(0, 0, 0, 170);
+  band.addColorStop(0, '#ebf0ff'); band.addColorStop(1, '#ffffff');
+  ctx.fillStyle = band; ctx.fillRect(0, 0, W, 170);
+
+  box(PAD, 22, 30, 30, 9, '#2152f3');
+  ctx.save(); ctx.translate(PAD, 22); ctx.scale(30 / 32, 30 / 32);
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  try { ctx.stroke(new Path2D('M7.5 22c5 0 7.6-2.6 9.6-6.2S21 9.8 24.5 9.8')); } catch { /* 不支持 Path2D 时只画色块 */ }
+  ctx.restore();
+  const brandW = write('破风', PAD + 40, 43, { size: 18, weight: 700 });
+  write('体育单招选校参考', PAD + 40 + brandW + 8, 43, { size: 13, color: '#8a93a5' });
+  write(s.date, W - PAD, 43, { size: 12, color: '#8a93a5', align: 'right', family: CARD_NUM });
+
+  let y = 86;
+  write(s.profileText, PAD, y, { size: 14, color: '#4f5a6e' });
+  y += 28; write('我的综合分', PAD, y, { size: 13, color: '#8a93a5' });
+  y += 52;
+  const scoreW = write(scoreText(s.score), PAD - 2, y, { size: 54, weight: 700, family: CARD_NUM });
+  write('/ 100', PAD + scoreW + 6, y, { size: 15, color: '#8a93a5' });
+  if (s.showRaw) { y += 26; write(`文化分 ${s.p.culture} · 专项分 ${s.p.sportScore}`, PAD, y, { size: 13, color: '#4f5a6e' }); }
+  if (!s.verified) {
+    y += 16; box(PAD, y, W - PAD * 2, 34, 10, '#fff8ec');
+    write('演示数据，不能用于真实填报', PAD + 12, y + 22, { size: 13, weight: 600, color: '#8a5a12' });
+    y += 34;
+  }
+
+  y += 18;
+  const gap = 10, tileW = (W - PAD * 2 - gap * 2) / 3;
+  TIERS.forEach(([code, name, color, soft], i) => {
+    const x = PAD + i * (tileW + gap);
+    box(x, y, tileW, 68, 14, soft, code === s.tier ? color : null);
+    write(name, x + 14, y + 26, { size: 15, weight: 700, color });
+    const countW = write(String(s.counts[code]), x + 14, y + 55, { size: 24, weight: 700, family: CARD_NUM });
+    write('所', x + 14 + countW + 4, y + 55, { size: 13, color: '#8a93a5' });
+  });
+  y += 68;
+  if (s.counts.FAR) { y += 22; write(`另有 ${s.counts.FAR} 所差距较大，未列入冲稳保`, PAD, y, { size: 12, color: '#8a93a5' }); }
+
+  y += 36;
+  write(`${s.tierName} · 共 ${s.tierTotal} 所${s.tierTotal > s.top.length ? `，列出前 ${s.top.length} 所` : ''}`, PAD, y, { size: 15, weight: 700 });
+  if (s.top.length) write('分差 / 参考线', W - PAD, y, { size: 12, color: '#8a93a5', align: 'right' });
+  y += 12;
+  const tierColor = TIERS.find(t => t[0] === s.tier)[2];
+  if (!s.top.length) { y += 28; write('这一组暂时没有院校', PAD, y, { size: 13, color: '#8a93a5' }); y += 6; }
+  s.top.forEach(item => {
+    rule(y);
+    write(item.school.name, PAD, y + 25, { size: 15, weight: 600 });
+    write(`${item.school.city} · 近 ${item.offer.years} 年数据`, PAD, y + 44, { size: 12, color: '#8a93a5' });
+    write(signed(item.label.diff), W - PAD, y + 25, { size: 17, weight: 700, color: tierColor, align: 'right', family: CARD_NUM });
+    write(`参考线 ${scoreText(item.offer.line)}`, W - PAD, y + 44, { size: 12, color: '#8a93a5', align: 'right' });
+    y += 56;
+  });
+
+  y += 8; rule(y); y += 26;
+  [shareBasis(s), DISCLAIMER].forEach(paragraph => {
+    wrap(paragraph, W - PAD * 2, 12).forEach(line => { write(line, PAD, y, { size: 12, color: '#8a93a5' }); y += 19; });
+    y += 6;
+  });
+  y += 6;
+  write('自己也来算一算', PAD, y, { size: 12, color: '#4f5a6e' });
+  write(SHARE_URL.replace(/^https:\/\//, '').replace(/\/$/, ''), W - PAD, y, { size: 12, weight: 600, color: '#2152f3', align: 'right' });
+  y += 24;
+
+  const H = Math.ceil(Math.min(y, MAX_H));
+  const out = document.createElement('canvas');
+  out.width = W * SCALE; out.height = H * SCALE;
+  out.getContext('2d').drawImage(draft, 0, 0, W * SCALE, H * SCALE, 0, 0, W * SCALE, H * SCALE);
+  return out;
+}
+
+function shareText(s) {
+  const lines = [
+    '破风 · 体育单招选校参考', s.profileText,
+    `综合分 ${scoreText(s.score)}${s.showRaw ? `（文化分 ${s.p.culture}，专项分 ${s.p.sportScore}）` : ''}`,
+    `冲 ${s.counts.REACH} 所 · 稳 ${s.counts.MATCH} 所 · 保 ${s.counts.SAFE} 所${s.counts.FAR ? ` · 差距较大 ${s.counts.FAR} 所` : ''}`
+  ];
+  if (s.top.length) lines.push(`${s.tierName}（前 ${s.top.length} 所）：${s.top.map(i => `${i.school.name} ${signed(i.label.diff)}`).join('，')}`);
+  lines.push(shareBasis(s), DISCLAIMER, `${s.date} · ${SHARE_URL}`);
+  return lines.join('\n');
+}
+
+function renderSharePreview() {
+  shareData = shareSummary();
+  const canvas = drawShareCard(shareData);
+  el('#shareImg').src = canvas.toDataURL('image/png');
+  shareFile = null;
+  const token = ++shareToken;
+  canvas.toBlob(blob => { if (blob && token === shareToken) shareFile = new File([blob], `破风选校参考-${shareData.date}.png`, { type: 'image/png' }); }, 'image/png');
+}
+
+function shareModal() {
+  if (!state.result || !state.profile) return;
+  const counts = countTiers(state.result.items);
+  const saveLabel = canShareFiles ? '分享图片' : '保存图片';
+  showModal(`<span class="sheet-kicker">分享给家长或教练</span><h3 id="sheetTitle">选校结果卡片</h3>
+    <div class="share-preview"><img id="shareImg" alt="选校结果卡片" /></div>
+    <p class="sheet-tip">${isWeChat ? '长按图片，可以发送给朋友或保存到手机' : '手机上也可以长按图片保存'}</p>
+    <div class="field share-field"><span class="field-label" id="shareTierLabel">卡片上列出哪一组（最多 3 所）</span>
+      <div class="seg" role="radiogroup" aria-labelledby="shareTierLabel">${TIERS.map(([code, name]) => `<label><input type="radio" name="shareTier" value="${code}"${code === state.resultLabel ? ' checked' : ''} /><span>${name} ${counts[code]} 所</span></label>`).join('')}</div>
+    </div>
+    <label class="check"><input type="checkbox" id="shareRaw" /><span>在卡片上显示文化分和专项分<small>不勾选时只显示综合分</small></span></label>
+    ${isWeChat ? '' : `<button type="button" class="btn-primary" id="shareSave"><span>${saveLabel}</span><i>${icon('share')}</i></button>`}
+    <button type="button" class="btn-primary is-ghost" id="shareCopy"><span>复制文字版</span><i>${icon('check')}</i></button>`);
+  renderSharePreview();
+}
+
+async function saveShareImage() {
+  if (!shareFile) { toast('图片还在生成，请稍后再点', 'warn'); return; }
+  if (canShareFiles) {
+    try { await navigator.share({ files: [shareFile], title: '破风 · 选校参考' }); return; }
+    catch (error) { if (error.name === 'AbortError') return; }
+  }
+  const url = URL.createObjectURL(shareFile);
+  const link = Object.assign(document.createElement('a'), { href: url, download: shareFile.name });
+  document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  toast('图片已开始下载');
+}
+
+/* ============ 数据纠错（F-09） ============ */
+// H5 版没有后台：把纠错内容整理成一段文字并复制，由用户发回给我们。小程序版改为云函数提交（A-05 工单）。
+// TODO(纠错渠道)：确定正式收集渠道（微信号、邮箱或群）后替换这句话。
+const FEEDBACK_SEND_TO = '粘贴到微信，发给把破风推荐给你的人';
+const FEEDBACK_FIELDS = [['mins', '历年最低分'], ['plan', '招生计划'], ['condition', '报考条件'], ['source', '来源链接'], ['other', '其他']];
+const FEEDBACK_YEARS = [String(NEXT_BROCHURE), ...BADMINTON_YEARS.map(String).reverse()];
+
+// 纠错文字里附上页面当前显示的值，方便核对（只有羽毛球是核对过的数据）
+function shownValue(school, sport, field, year) {
+  const data = sport === 'badminton' ? badmintonData[school.id] : null;
+  if (!data) return '';
+  if (data.stopped && (field === 'plan' || field === 'condition')) return '已停招';
+  const g = { male: '男', female: '女', any: '不限' };
+  if (field === 'mins') return (year ? [year] : BADMINTON_YEARS).map(y => {
+    const m = data.mins[y];
+    return `${y} 年 ${m ? Object.entries(m).map(([k, v]) => `${g[k]} ${scoreText(v)}`).join(' / ') : '无数据'}`;
+  }).join('；');
+  if (field === 'plan') return `${brochureYear(data)} 简章 ${planLabel(data)}`;
+  if (field === 'condition') return `${levelFull[data.level]}及以上，专项线 ${data.sportLine}，文化线 ${Object.entries(data.culture).map(([lv, v]) => `${levelNames[lv]} ${v}`).join(' / ')}`;
+  return '';
+}
+
+function feedbackModal(schoolId = '') {
+  const sport = currentSport();
+  const option = (value, text, selected) => `<option value="${value}"${selected ? ' selected' : ''}>${text}</option>`;
+  showModal(`<span class="sheet-kicker">数据纠错</span><h3 id="sheetTitle">哪里的数据不对？</h3>
+    <p class="sheet-lead">填好后会整理成一段文字并复制，${FEEDBACK_SEND_TO}。</p>
+    <form class="fb-form" id="feedbackForm" novalidate>
+      <label class="fb-field" for="fbSchool"><span class="field-label">院校</span>
+        <select id="fbSchool" class="fb-input">${option('', '不针对某所学校', !schoolId)}${schools.map(s => option(s.id, s.name, s.id === schoolId)).join('')}</select></label>
+      <div class="fb-grid">
+        <label class="fb-field" for="fbSport"><span class="field-label">项目</span>
+          <select id="fbSport" class="fb-input">${Object.entries(sportNames).map(([k, v]) => option(k, v, k === sport)).join('')}</select></label>
+        <label class="fb-field" for="fbYear"><span class="field-label">年份</span>
+          <select id="fbYear" class="fb-input">${FEEDBACK_YEARS.map(y => option(y, `${y} 年`, false)).join('')}${option('', '不确定', true)}</select></label>
+      </div>
+      <div class="field"><span class="field-label" id="fbFieldLabel">有问题的数据</span>
+        <div class="chips" role="radiogroup" aria-labelledby="fbFieldLabel">${FEEDBACK_FIELDS.map(([v, t], i) => `<label class="chip"><input type="radio" name="fbField" value="${v}"${i ? '' : ' checked'} /><span>${t}</span></label>`).join('')}</div>
+      </div>
+      <label class="fb-field" for="fbValue"><span class="field-label">正确的值<small>选填</small></span>
+        <input id="fbValue" class="fb-input" type="text" maxlength="60" placeholder="例如：2026 年女子最低 65.23" autocomplete="off" /></label>
+      <label class="fb-field" for="fbNote"><span class="field-label">说明<small>必填，至少 5 个字</small></span>
+        <textarea id="fbNote" class="fb-input" rows="3" maxlength="500" placeholder="哪里不对，你是在哪里看到的"></textarea></label>
+      <label class="fb-field" for="fbLink"><span class="field-label">原始公告链接<small>选填</small></span>
+        <input id="fbLink" class="fb-input" type="url" inputmode="url" maxlength="300" placeholder="https://" autocomplete="off" /></label>
+      <p class="form-error" id="fbError" role="alert" hidden></p>
+      <button type="submit" class="btn-primary"><span>整理并复制</span><i>${icon('check')}</i></button>
+      <p class="sheet-tip">有截图的话，发送时一起发过来</p>
+    </form>`);
+}
+
+function feedbackError(message, fieldId) {
+  const node = el('#fbError');
+  node.innerHTML = `${icon('info')}<span>${esc(message)}</span>`;
+  node.hidden = false;
+  all('#feedbackForm .fb-field').forEach(f => f.classList.remove('invalid'));
+  const input = el(`#${fieldId}`);
+  input.closest('.fb-field').classList.add('invalid');
+  input.focus();
+}
+
+function submitFeedback() {
+  const note = el('#fbNote').value.trim(), link = el('#fbLink').value.trim(), value = el('#fbValue').value.trim();
+  if ([...note].length < 5) return feedbackError('请写一下哪里不对，至少 5 个字', 'fbNote');
+  if (link && !/^https?:\/\/\S+$/i.test(link)) return feedbackError('链接请以 http:// 或 https:// 开头', 'fbLink');
+  const school = schools.find(s => s.id === el('#fbSchool').value);
+  const sport = el('#fbSport').value, year = el('#fbYear').value;
+  const field = el('#feedbackForm [name="fbField"]:checked').value;
+  const shown = school ? shownValue(school, sport, field, year) : '';
+  const lines = [
+    '【破风 · 数据纠错】',
+    `院校：${school ? school.name : '不针对某所学校'}`,
+    `项目：${sportNames[sport]}${isVerified(sport) ? '' : '（演示数据）'}`,
+    `数据：${FEEDBACK_FIELDS.find(f => f[0] === field)[1]}`,
+    `年份：${year ? `${year} 年` : '不确定'}`,
+    shown && `页面显示：${shown}`,
+    value && `正确的值：${value}`,
+    `说明：${note}`,
+    link && `链接：${link}`,
+    `数据版本：${BADMINTON_UPDATED}`
+  ].filter(Boolean);
+  const text = lines.join('\n');
+  copyText(text).then(copied => feedbackDone(text, copied));
+}
+
+function feedbackDone(text, copied) {
+  showModal(`<span class="sheet-kicker">数据纠错</span><h3 id="sheetTitle">${copied ? '纠错内容已复制' : '请复制下面的内容'}</h3>
+    <p class="sheet-lead">${copied ? `${FEEDBACK_SEND_TO}即可。` : `浏览器没有允许自动复制，请长按下面的文字复制，然后${FEEDBACK_SEND_TO}。`}</p>
+    <pre class="fb-text" id="fbText">${esc(text)}</pre>
+    <button type="button" class="btn-primary" id="fbCopyAgain"><span>再复制一次</span><i>${icon('check')}</i></button>
+    <button type="button" class="btn-primary is-ghost" id="modalGotIt"><span>完成</span><i>${icon('check')}</i></button>`);
+}
+
 /* ============ 事件 ============ */
 el('#assessForm').addEventListener('submit', runAssessment);
 el('#assessForm').addEventListener('input', () => { updatePreview(); if (!el('#formError').hidden) clearFormError(); });
@@ -1643,7 +1993,15 @@ document.addEventListener('keydown', e => {
 el('#schoolSearch').addEventListener('input', renderSchools);
 el('#clearSearch').addEventListener('click', () => { el('#schoolSearch').value = ''; renderSchools(); el('#schoolSearch').focus(); });
 el('#certNotice').addEventListener('click', certificationModal);
-el('#shareResult').addEventListener('click', () => toast('分享卡片已准备好（演示）'));
+el('#shareResult').addEventListener('click', shareModal);
+// 弹层里的分享选项和纠错表单（内容每次重绘，事件绑在容器上）
+const modalContent = el('#modalContent');
+modalContent.addEventListener('change', event => { if (event.target.matches('[name="shareTier"], #shareRaw')) renderSharePreview(); });
+modalContent.addEventListener('submit', event => { if (event.target.id === 'feedbackForm') { event.preventDefault(); submitFeedback(); } });
+modalContent.addEventListener('input', () => {
+  const node = el('#fbError');
+  if (node && !node.hidden) { node.hidden = true; all('#feedbackForm .fb-field').forEach(f => f.classList.remove('invalid')); }
+});
 el('#lastResult').addEventListener('click', () => { go('result'); renderAssessment(true); });
 all('[data-go]').forEach(button => button.addEventListener('click', () => {
   const page = button.dataset.go;
@@ -1691,6 +2049,11 @@ document.addEventListener('click', event => {
   if (remove) { addWish(remove.dataset.removeWish, remove.dataset.sport); return; }
   const detail = t.closest('[data-detail]');
   if (detail) { showSchoolDetail(detail.dataset.detail); return; }
+  const feedback = t.closest('[data-feedback]');
+  if (feedback) { feedbackModal(feedback.dataset.feedback); return; }
+  if (t.closest('#shareSave')) { saveShareImage(); return; }
+  if (t.closest('#shareCopy')) { copyText(shareText(shareData)).then(ok => toast(ok ? '已复制，可以粘贴到微信发送' : '复制失败，请长按图片保存', ok ? 'ok' : 'warn')); return; }
+  if (t.closest('#fbCopyAgain')) { copyText(el('#fbText').textContent).then(ok => toast(ok ? '已复制' : '复制失败，请长按文字手动复制', ok ? 'ok' : 'warn')); return; }
   const inline = t.closest('[data-go-inline]');
   if (inline) {
     const page = inline.dataset.goInline;
@@ -1707,7 +2070,7 @@ document.addEventListener('click', event => {
   if (action) {
     if (action.dataset.action === 'timeline') timelineModal();
     if (action.dataset.action === 'about') noticeModal();
-    if (action.dataset.action === 'feedback') toast('纠错入口将在下一版开放', 'warn');
+    if (action.dataset.action === 'feedback') feedbackModal();
     return;
   }
   if (t.closest('#modalGotIt')) { const goSchool = t.closest('#modalGotIt').textContent.includes('选校'); closeModal(); if (goSchool) go('assess'); }
