@@ -640,7 +640,6 @@ body.modal-open .toast { bottom: auto; top: calc(16px + env(safe-area-inset-top,
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
-
 </style>
 </head>
 <body>
@@ -813,7 +812,7 @@ body.modal-open .toast { bottom: auto; top: calc(16px + env(safe-area-inset-top,
             <button type="button" class="filter" data-filter="211" aria-pressed="false">211</button>
           </div>
         </div>
-        <div class="list-caption"><span id="schoolCount">22 所院校</span><span id="schoolDataTag">演示数据</span></div>
+        <div class="list-caption"><span id="schoolCount">75 所院校</span><span id="schoolDataTag">演示数据</span></div>
         <div id="schoolList" class="rows"></div>
       </section>
 
@@ -862,7 +861,7 @@ body.modal-open .toast { bottom: auto; top: calc(16px + env(safe-area-inset-top,
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script>
-/* ============ 羽毛球招生数据（核对于 2026-12-23） ============
+/* ============ 羽毛球招生数据（核对于 2026-12-24） ============
  * 来源：各校最新招生简章（2026 或 2027 年），2024—2026 年一志愿拟录取公示 / 录取分数线公示。
  * 原始文件为学校发布的公告，经“体教联盟”（univsport.com）转载，链接见 sources。
  * mins：一志愿拟录取最低综合分。学校公布了分数线的用官方值，否则由拟录取名单逐条核对得出。
@@ -873,7 +872,7 @@ body.modal-open .toast { bottom: auto; top: calc(16px + env(safe-area-inset-top,
 const UNIV = id => `https://www.univsport.com/index.php?m=m&c=arc&a=arc_detail&id=${id}&show_tb=Y`;
 const cultureFrom = (base, l1 = 30, master = 50) => ({ L2: base, L1: base - l1, MASTER: base - master });
 
-const BADMINTON_UPDATED = '2026-12-23';
+const BADMINTON_UPDATED = '2026-12-24';
 const BADMINTON_YEARS = [2024, 2025, 2026];
 
 const badmintonData = {
@@ -996,9 +995,326 @@ const badmintonData = {
     mins: { 2024: { male: 79.24, female: 82.97 }, 2025: { male: 84.67, female: 82.99 }, 2026: { male: 71.26, female: 72.12 } },
     notes: ['2025 年公示只有 2 名羽毛球考生'],
     sources: [['2026 招生简章', 15080], ['2026 拟录取', 15439], ['2025 拟录取', 14409], ['2024 拟录取', 13631]]
-  }
+  },
+  neepu: {
+    level: 'L2', split: false, brochure: 2027, plan: { any: 4 }, culture: cultureFrom(180), sportLine: 40,
+    mins: { 2024: { any: 65.08 }, 2025: { any: 66.15 }, 2026: { any: 42.52 } },
+    notes: ['2025、2026 年一志愿只录取男生'],
+    sources: [['2027 招生简章', 15820], ['2026 招生简章', 14724], ['2026 拟录取', 15340], ['2025 拟录取', 14288], ['2025 拟录取', 14460], ['2024 拟录取', 13688]]
+  },
+  hlbe: {
+    level: 'L2', split: false, brochure: 2027, plan: { any: 4 }, culture: cultureFrom(180), sportLine: 40,
+    mins: {  },
+    notes: ['2026 年羽毛球计划 2 人', '2024—2026 年录取最低分待核对补充'],
+    sources: [['2027 招生简章', 15826], ['2026 招生简章', 14731]]
+  },
+  ccsfu: {
+    level: 'L2', split: true, brochure: 2027, plan: { male: 2, female: 2 }, culture: cultureFrom(180), sportLine: 40,
+    mins: {  },
+    notes: ['2024—2026 年录取最低分待核对补充'],
+    sources: [['2027 招生简章', 15815], ['2026 招生简章', 14735]]
+  },
+  ybu: {
+    level: 'L2', split: true, brochure: 2027, plan: { male: 3, female: 5 }, culture: cultureFrom(180), sportLine: 40,
+    mins: {  },
+    notes: ['2024—2026 年录取最低分待核对补充'],
+    sources: [['2027 招生简章', 15825], ['2026 招生简章', 14736]]
+  },
+  hhstu: {
+    level: 'L2', split: false, brochure: 2027, plan: { any: 5 }, culture: cultureFrom(180), sportLine: 40,
+    mins: { 2024: { any: 46.06 }, 2025: { any: 44.83 }, 2026: { any: 44.22 } },
+    notes: ['2026 年羽毛球计划 5 人，一志愿只录取 2 人', '2024 年公示未标注志愿，可能含二志愿考生', '2024 年数据含二志愿录取'],
+    sources: [['2027 招生简章', 15827], ['2026 招生简章', 14738], ['2026 拟录取', 15354], ['2025 拟录取', 14304], ['2024 拟录取（含二志愿）', 13564]]
+  },
+  fjnu: {
+    level: 'L1', split: false, brochure: 2027, plan: { any: 3 }, culture: { L1: 150, MASTER: 130 }, sportLine: 70,
+    mins: {  },
+    notes: ['只招一级运动员及以上', '2026 年为男、女各 3 人', '2024—2026 年录取最低分待核对补充'],
+    sources: [['2027 招生简章', 15838], ['2026 招生简章', 14739]]
+  },
+  nenu: {
+    level: 'L1', split: true, brochure: 2027, plan: { male: 2, female: 2 }, culture: { L1: 150, MASTER: 130 }, sportLine: 60,
+    mins: {  },
+    notes: ['只招一级运动员及以上', '专项成绩控制线 60 分', '2024—2026 年录取最低分待核对补充'],
+    sources: [['2027 招生简章', 15822], ['2026 招生简章', 14746]]
+  },
+  beihua: {
+    stopped: true, stopNote: '2027 年招生简章未列羽毛球项目，按停招处理（2026 年计划 3 人）', level: 'L2', split: false, plan: { any: 3 }, culture: cultureFrom(180), sportLine: 40,
+    mins: {  },
+    notes: ['2027年简章未列羽毛球项目'],
+    sources: [['2026 招生简章', 14747]]
+  },
+  hnpe: {
+    level: 'L2', split: false, plan: { any: 50 }, culture: cultureFrom(180), sportLine: 50,
+    mins: { 2026: { any: 45.27 } },
+    notes: ['计划为拟定计划，不分男女录取', '未找到 2024 年羽毛球录取数据', '未找到 2025 年羽毛球录取数据'],
+    sources: [['2026 招生简章', 14749], ['2026 拟录取', 15347]]
+  },
+  neu: {
+    level: 'L1', split: true, plan: { male: 1, female: 2 }, culture: { L1: 150, MASTER: 130 }, sportLine: 75,
+    mins: {  },
+    notes: ['只招一级运动员及以上', '2024—2026 年录取最低分待核对补充'],
+    sources: [['2026 招生简章', 14750]]
+  },
+  hgnu: {
+    level: 'L2', split: true, plan: { male: 2, female: 2 }, culture: cultureFrom(180), sportLine: 40,
+    mins: {  },
+    notes: ['2024—2026 年录取最低分待核对补充'],
+    sources: [['2026 招生简章', 14756]]
+  },
+  ycu: {
+    level: 'L2', split: false, plan: { any: 5 }, culture: cultureFrom(200), sportLine: 48,
+    mins: {  },
+    notes: ['文化线 200 分，高于国家线 180 分', '缺额调剂计划优先调给羽毛球', '2024—2026 年录取最低分待核对补充'],
+    sources: [['2026 招生简章', 14788]]
+  },
+  tsnu: {
+    level: 'L2', split: false, plan: { any: 4 }, culture: cultureFrom(180), sportLine: 40,
+    mins: { 2024: { any: 57.83 }, 2025: { any: 50.76 }, 2026: { any: 45.42 } },
+    notes: ['2024 年羽毛球男女不限，计划 4 人', '2025 年一志愿只录取 2 人（均为男生）', '2024 年数据含二志愿录取'],
+    sources: [['2026 招生简章', 14799], ['2026 拟录取', 15378], ['2025 拟录取', 14300], ['2024 拟录取（含二志愿）', 13654]]
+  },
+  bjtu: {
+    level: 'L1', split: true, plan: { male: 5, female: 5 }, culture: { L1: 170, MASTER: 150 }, sportLine: 70,
+    mins: {  },
+    notes: ['只招一级运动员及以上', '文化控制线 200 分（一级 170 分），各项目间计划不调整', '2024—2026 年录取最低分待核对补充'],
+    sources: [['2026 招生简章', 14800]]
+  },
+  kust: {
+    level: 'L2', split: false, plan: { any: 10 }, culture: cultureFrom(180), sportLine: 40,
+    mins: {  },
+    notes: ['2024—2026 年录取最低分待核对补充'],
+    sources: [['2026 招生简章', 14812]]
+  },
+  jgsu: {
+    level: 'L2', split: false, plan: { any: 5 }, culture: cultureFrom(180), sportLine: 55,
+    mins: {  },
+    notes: ['2024—2026 年录取最低分待核对补充'],
+    sources: [['2026 招生简章', 14813]]
+  },
+  cdu: {
+    level: 'L2', split: true, plan: { male: 4, female: 4 }, culture: cultureFrom(180), sportLine: 50,
+    mins: { 2025: { any: 49.18 }, 2026: { male: 58.13, female: 53.07 } },
+    notes: ['未找到 2024 年羽毛球录取数据'],
+    sources: [['2026 招生简章', 14818], ['2026 拟录取', 15342], ['2025 拟录取', 14275]]
+  },
+  jsnu: {
+    level: 'L2', split: false, plan: { any: 4 }, culture: cultureFrom(180), sportLine: 60,
+    mins: {  },
+    notes: ['另设综合分最低控制线 60 分', '2024—2026 年录取最低分待核对补充'],
+    sources: [['2026 招生简章', 14825]]
+  },
+  hynu: {
+    level: 'L2', split: true, plan: { male: 8, female: 5 }, culture: cultureFrom(180), sportLine: 40,
+    mins: {  },
+    notes: ['2024—2026 年录取最低分待核对补充'],
+    sources: [['2026 招生简章', 14826]]
+  },
+  jlu: {
+    level: 'L1', split: true, plan: { male: 5, female: 3 }, culture: { L1: 150, MASTER: 130 }, sportLine: 80,
+    mins: {  },
+    notes: ['只招一级运动员及以上', '专项线 80 分', '2024—2026 年录取最低分待核对补充'],
+    sources: [['2026 招生简章', 14828]]
+  },
+  lynu: {
+    level: 'L2', split: true, plan: { male: 5, female: 5 }, culture: cultureFrom(180), sportLine: 40,
+    mins: { 2024: { male: 53.70, female: 56.93 }, 2025: { male: 41.11, female: 49.51 }, 2026: { male: 47.16, female: 38.62 } },
+    notes: ['三年公示均未标注志愿，可能含二志愿考生', '2024 年数据含二志愿录取', '2025 年数据含二志愿录取', '2026 年数据含二志愿录取'],
+    sources: [['2026 招生简章', 14833], ['2026 拟录取（含二志愿）', 15467], ['2025 拟录取（含二志愿）', 14397], ['2024 拟录取（含二志愿）', 13562]]
+  },
+  ncu: {
+    level: 'L1', split: true, plan: { male: 2, female: 0 }, culture: { L1: 150, MASTER: 130 }, sportLine: 65,
+    mins: {  },
+    notes: ['只招男子一级运动员及以上', '二志愿计划调整时羽毛球可增加 1 人', '2024—2026 年录取最低分待核对补充'],
+    sources: [['2026 招生简章', 14838]]
+  },
+  gdut: {
+    level: 'L2', split: true, plan: { male: 4, female: 3 }, culture: cultureFrom(180), sportLine: 80,
+    mins: {  },
+    notes: ['专项控制线男子 80 分、女子 75 分', '2024—2026 年录取最低分待核对补充'],
+    sources: [['2026 招生简章', 14840]]
+  },
+  jmu: {
+    level: 'L2', split: false, plan: { any: 4 }, culture: cultureFrom(180), sportLine: 40,
+    mins: {  },
+    notes: ['2024—2026 年录取最低分待核对补充'],
+    sources: [['2026 招生简章', 14847]]
+  },
+  ytu: {
+    level: 'L2', split: true, plan: { male: 4, female: 2 }, culture: cultureFrom(180), sportLine: 40,
+    mins: { 2026: { male: 45.97, female: 55.65 } },
+    notes: ['2026 年一志愿录取后羽毛球男、女各缺额 1 人', '未找到 2024 年羽毛球录取数据', '未找到 2025 年羽毛球录取数据'],
+    sources: [['2026 招生简章', 14848], ['2026 拟录取', 15338], ['2026 二志愿拟录取', 15645], ['2025 拟录取', 14381], ['2024 拟录取', 13557]]
+  },
+  cqu: {
+    level: 'L1', split: true, plan: { male: 8, female: 8 }, culture: { L1: 220, MASTER: 200 }, sportLine: 80,
+    mins: {  },
+    notes: ['只招一级运动员及以上', '文化线一级 220 分、健将 200 分，高于国家线', '2024—2026 年录取最低分待核对补充'],
+    sources: [['2026 招生简章', 14860]]
+  },
+  xidian: {
+    level: 'L2', split: true, plan: { male: 3, female: 2 }, culture: cultureFrom(180), sportLine: 75,
+    mins: {  },
+    notes: ['羽毛球专项线 75 分', '文体综合分不得低于60分', '2024—2026 年录取最低分待核对补充'],
+    sources: [['2026 招生简章', 14866]]
+  },
+  yau: {
+    level: 'L1', split: true, plan: { male: 0, female: 5 }, culture: { L1: 150, MASTER: 130 }, sportLine: 40,
+    mins: { 2025: { any: 46.76 }, 2026: { female: 56.15 } },
+    notes: ['只招女子羽毛球', '2026 年羽毛球只招女生（计划 5 人）', '2025 年羽毛球男女合并录取', '只招一级运动员及以上', '未找到 2024 年羽毛球录取数据'],
+    sources: [['2026 招生简章', 14868], ['2026 拟录取', 15382], ['2025 拟录取', 14391]]
+  },
+  ecjtu: {
+    level: 'L2', split: false, plan: { any: 6 }, culture: cultureFrom(180), sportLine: 50,
+    mins: {  },
+    notes: ['专项成绩须达 50 分', '2024—2026 年录取最低分待核对补充'],
+    sources: [['2026 招生简章', 14889]]
+  },
+  sxnu: {
+    level: 'L2', split: false, plan: { any: 3 }, culture: cultureFrom(180), sportLine: 40,
+    mins: {  },
+    notes: ['羽毛球一级及以上运动员免收学费', '2024—2026 年录取最低分待核对补充'],
+    sources: [['2026 招生简章', 14901]]
+  },
+  zju: {
+    level: 'L1', split: true, plan: { male: 2, female: 2 }, culture: { L1: 200, MASTER: 180 }, sportLine: 80,
+    mins: { 2024: { male: 90.71, female: 85.12 }, 2025: { male: 84.00, female: 90.80 }, 2026: { male: 86.86, female: 88.08 } },
+    notes: ['文化线 230 分，羽毛球专项线 80 分', '每年只录取 2-3 名羽毛球考生', '2025 年羽毛球专项控制线 70 分，2 名录取者专项均为满分', '只招一级运动员及以上', '2025 年数据含二志愿录取', '2026 年数据含二志愿录取'],
+    sources: [['2026 招生简章', 14905], ['2026 拟录取（含二志愿）', 15572], ['2025 拟录取（含二志愿）', 14433], ['2025 拟录取（含二志愿）', 14636], ['2024 拟录取（含二志愿）', 13603]]
+  },
+  xjtu: {
+    level: 'L1', split: true, plan: { male: 3, female: 0 }, culture: { L1: 150, MASTER: 130 }, sportLine: 83,
+    mins: {  },
+    notes: ['只招男子，简章计划为 0—3 人', '只招一级运动员及以上，专项控制线 83 分', '2024—2026 年录取最低分待核对补充'],
+    sources: [['2026 招生简章', 14915]]
+  },
+  jyu: {
+    level: 'L2', split: true, plan: { male: 4, female: 4 }, culture: cultureFrom(180), sportLine: 40,
+    mins: {  },
+    notes: ['羽毛球计划分男女录取，生源不足先在男女间调整', '2024—2026 年录取最低分待核对补充'],
+    sources: [['2026 招生简章', 14920]]
+  },
+  gznu: {
+    level: 'L2', split: true, plan: { male: 4, female: 4 }, culture: cultureFrom(180), sportLine: 50,
+    mins: { 2025: { male: 56.10, female: 59.04 } },
+    notes: ['2024 年一志愿未录取羽毛球（二志愿录取 2 人）', '2024 年未录取羽毛球考生', '未找到 2026 年羽毛球录取数据'],
+    sources: [['2026 招生简章', 14922], ['2026 二志愿拟录取', 15601], ['2025 拟录取', 14414], ['2024 拟录取', 13645], ['2024 二志愿拟录取', 13646]]
+  },
+  zjnu: {
+    level: 'L1', split: false, plan: { any: 2 }, culture: { L1: 150, MASTER: 130 }, sportLine: 70,
+    mins: {  },
+    notes: ['只招一级运动员及以上', '羽毛球专项线 70 分', '2024—2026 年录取最低分待核对补充'],
+    sources: [['2026 招生简章', 14933]]
+  },
+  dlut: {
+    level: 'L1', split: true, plan: { male: 3, female: 2 }, culture: { L1: 150, MASTER: 130 }, sportLine: 77,
+    mins: { 2024: { male: 50.35, female: 65.89 }, 2025: { male: 81.68, female: 77.73 }, 2026: { male: 82.45, female: 76.35 } },
+    notes: ['专项控制线 2024 年 50 分、2025 年 75 分、2026 年 77 分', '2025 年羽毛球男子一志愿只录取 1 人', '只招一级运动员及以上', '2024 年数据含二志愿录取'],
+    sources: [['2026 招生简章', 14935], ['2026 拟录取', 15350], ['2025 拟录取', 14296], ['2024 拟录取（含二志愿）', 13600]]
+  },
+  huhst: {
+    level: 'L2', split: true, plan: { male: 2, female: 2 }, culture: cultureFrom(180), sportLine: 40,
+    mins: {  },
+    notes: ['2024—2026 年录取最低分待核对补充'],
+    sources: [['2026 招生简章', 14939]]
+  },
+  nbu: {
+    level: 'L1', split: true, plan: { male: 1, female: 1 }, culture: { L1: 150, MASTER: 130 }, sportLine: 75,
+    mins: { 2024: { female: 69.83 }, 2026: { any: 87.10 } },
+    notes: ['2024、2025 年只招女子羽毛球，2026 年男女各招 1 人', '2025 年一志愿未录取羽毛球（二志愿录取 1 人）', '只招一级运动员及以上', '2025 年未录取羽毛球考生', '2026 年数据含二志愿录取'],
+    sources: [['2026 招生简章', 14941], ['2026 拟录取（含二志愿）', 15507], ['2025 拟录取', 14418], ['2024 拟录取', 13604]]
+  },
+  sxufe: {
+    level: 'L2', split: false, plan: { any: 4 }, culture: cultureFrom(180), sportLine: 40,
+    mins: {  },
+    notes: ['未完成计划不做调整', '2024—2026 年录取最低分待核对补充'],
+    sources: [['2026 招生简章', 14949]]
+  },
+  cwnu: {
+    level: 'L2', split: true, plan: { male: 3, female: 3 }, culture: cultureFrom(180), sportLine: 40,
+    mins: {  },
+    notes: ['2024—2026 年录取最低分待核对补充'],
+    sources: [['2026 招生简章', 14951]]
+  },
+  nwnu: {
+    level: 'L2', split: true, plan: { male: 3, female: 2 }, culture: cultureFrom(180), sportLine: 60,
+    mins: {  },
+    notes: ['羽毛球专项线 60 分', '未完成计划不做调整', '2024—2026 年录取最低分待核对补充'],
+    sources: [['2026 招生简章', 14956]]
+  },
+  ahnu: {
+    level: 'L2', split: true, plan: { male: 3, female: 4 }, culture: cultureFrom(180), sportLine: 60,
+    mins: {  },
+    notes: ['羽毛球专项线 60 分', '二志愿后未完成计划不再调整', '2024—2026 年录取最低分待核对补充'],
+    sources: [['2026 招生简章', 14960]]
+  },
+  yzu: {
+    level: 'L2', split: false, plan: { any: 8 }, culture: cultureFrom(180), sportLine: 40,
+    mins: {  },
+    notes: ['2024—2026 年录取最低分待核对补充'],
+    sources: [['2026 招生简章', 14962]]
+  },
+  chu: {
+    level: 'L2', split: false, plan: { any: 2 }, culture: cultureFrom(180), sportLine: 45,
+    mins: {  },
+    notes: ['羽毛球专项线一志愿 45 分、二志愿 50 分', '2024—2026 年录取最低分待核对补充'],
+    sources: [['2026 招生简章', 14973]]
+  },
+  lcu: {
+    level: 'L2', split: true, plan: { male: 3, female: 4 }, culture: cultureFrom(180), sportLine: 50,
+    mins: {  },
+    notes: ['羽毛球专项线 50 分', '2024—2026 年录取最低分待核对补充'],
+    sources: [['2026 招生简章', 14981]]
+  },
+  gxu: {
+    level: 'L2', split: true, plan: { male: 3, female: 3 }, culture: cultureFrom(180), sportLine: 60,
+    mins: {  },
+    notes: ['2024—2026 年录取最低分待核对补充'],
+    sources: [['2026 招生简章', 14982]]
+  },
+  sjtu: {
+    level: 'L1', split: true, plan: { male: 3, female: 2 }, culture: { L1: 200, MASTER: 180 }, sportLine: 90,
+    mins: {  },
+    notes: ['只招一级运动员及以上，一级文化线 200 分', '项目剩余计划不调剂到其他项目', '2024—2026 年录取最低分待核对补充'],
+    sources: [['2026 招生简章', 14988]]
+  },
+  xait: {
+    level: 'L2', split: true, plan: { male: 4, female: 2 }, culture: cultureFrom(180), sportLine: 65,
+    mins: {  },
+    notes: ['羽毛球专项线 65 分', '2024—2026 年录取最低分待核对补充'],
+    sources: [['2026 招生简章', 14997]]
+  },
+  wbu: {
+    level: 'L2', split: false, plan: { any: 10 }, culture: cultureFrom(180), sportLine: 40,
+    mins: {  },
+    notes: ['各运动项目计划之间不做调整', '2024—2026 年录取最低分待核对补充'],
+    sources: [['2026 招生简章', 15006]]
+  },
+  chnu: {
+    level: 'L2', split: true, plan: { male: 0, female: 4 }, culture: cultureFrom(180), sportLine: 60,
+    mins: {  },
+    notes: ['羽毛球只招女生', '项目剩余计划不调整到其他项目', '2024—2026 年录取最低分待核对补充'],
+    sources: [['2026 招生简章', 15017]]
+  },
+  hhu: {
+    level: 'L2', split: true, plan: { male: 4, female: 4 }, culture: cultureFrom(180), sportLine: 70,
+    mins: {  },
+    notes: ['羽毛球专项线 70 分', '剩余计划不进行项目间调剂', '2024—2026 年录取最低分待核对补充'],
+    sources: [['2026 招生简章', 15037]]
+  },
+  tyut: {
+    level: 'L1', split: true, plan: { male: 4, female: 4 }, culture: { L1: 150, MASTER: 130 }, sportLine: 60,
+    mins: {  },
+    notes: ['羽毛球只招一级运动员及以上', '二志愿后剩余计划不做调整', '2024—2026 年录取最低分待核对补充'],
+    sources: [['2026 招生简章', 15056]]
+  },
+  hnust: {
+    level: 'L2', split: true, plan: { male: 6, female: 4 }, culture: cultureFrom(180), sportLine: 55,
+    mins: {  },
+    notes: ['羽毛球专项线 55 分', '二志愿后羽毛球计划可在男女之间调整', '2024—2026 年录取最低分待核对补充'],
+    sources: [['2026 招生简章', 15068]]
+  },
 };
-
 </script>
   <script>
 /* ============ 院校数据 ============
@@ -1028,7 +1344,60 @@ const schools = [
   { id: 'ecnu', name: '华东师范大学', city: '上海', tags: ['211', 'double_first'], initials: '东', sport: ['badminton'] },
   { id: 'hunnu', name: '湖南师范大学', city: '湖南', tags: ['211', 'double_first'], initials: '湘', sport: ['badminton'] },
   { id: 'swu', name: '西南大学', city: '重庆', tags: ['211', 'double_first'], initials: '渝', sport: ['badminton'] },
-  { id: 'hrbnu', name: '哈尔滨师范大学', city: '黑龙江', tags: [], initials: '哈', sport: ['badminton'] }
+  { id: 'hrbnu', name: '哈尔滨师范大学', city: '黑龙江', tags: [], initials: '哈', sport: ['badminton'] },
+  { id: 'neepu', name: '东北电力大学', city: '吉林', tags: [], initials: '电', sport: ['badminton'] },
+  { id: 'hlbe', name: '呼伦贝尔学院', city: '内蒙古', tags: [], initials: '呼', sport: ['badminton'] },
+  { id: 'ccsfu', name: '长春师范大学', city: '吉林', tags: [], initials: '春', sport: ['badminton'] },
+  { id: 'ybu', name: '延边大学', city: '吉林', tags: ['211', 'double_first'], initials: '延', sport: ['badminton'] },
+  { id: 'hhstu', name: '黄河科技学院', city: '河南', tags: [], initials: '黄', sport: ['badminton'] },
+  { id: 'fjnu', name: '福建师范大学', city: '福建', tags: [], initials: '闽', sport: ['badminton'] },
+  { id: 'nenu', name: '东北师范大学', city: '吉林', tags: ['211', 'double_first'], initials: '师', sport: ['badminton'] },
+  { id: 'beihua', name: '北华大学', city: '吉林', tags: [], initials: '华', sport: [] },
+  { id: 'hnpe', name: '河南体育学院', city: '河南', tags: ['sport_univ'], initials: '豫', sport: ['badminton'] },
+  { id: 'neu', name: '东北大学', city: '辽宁', tags: ['211', 'double_first'], initials: '东', sport: ['badminton'] },
+  { id: 'hgnu', name: '黄冈师范学院', city: '湖北', tags: [], initials: '冈', sport: ['badminton'] },
+  { id: 'ycu', name: '宜春学院', city: '江西', tags: [], initials: '宜', sport: ['badminton'] },
+  { id: 'tsnu', name: '天水师范大学', city: '甘肃', tags: [], initials: '天', sport: ['badminton'] },
+  { id: 'bjtu', name: '北京交通大学', city: '北京', tags: ['211', 'double_first'], initials: '交', sport: ['badminton'] },
+  { id: 'kust', name: '昆明理工大学', city: '云南', tags: [], initials: '昆', sport: ['badminton'] },
+  { id: 'jgsu', name: '井冈山大学', city: '江西', tags: [], initials: '井', sport: ['badminton'] },
+  { id: 'cdu', name: '成都大学', city: '四川', tags: [], initials: '蓉', sport: ['badminton'] },
+  { id: 'jsnu', name: '江苏师范大学', city: '江苏', tags: [], initials: '徐', sport: ['badminton'] },
+  { id: 'hynu', name: '衡阳师范学院', city: '湖南', tags: [], initials: '衡', sport: ['badminton'] },
+  { id: 'jlu', name: '吉林大学', city: '吉林', tags: ['211', 'double_first'], initials: '吉', sport: ['badminton'] },
+  { id: 'lynu', name: '洛阳师范学院', city: '河南', tags: [], initials: '洛', sport: ['badminton'] },
+  { id: 'ncu', name: '南昌大学', city: '江西', tags: ['211', 'double_first'], initials: '洪', sport: ['badminton'] },
+  { id: 'gdut', name: '广东工业大学', city: '广东', tags: [], initials: '粤', sport: ['badminton'] },
+  { id: 'jmu', name: '集美大学', city: '福建', tags: [], initials: '集', sport: ['badminton'] },
+  { id: 'ytu', name: '烟台大学', city: '山东', tags: [], initials: '烟', sport: ['badminton'] },
+  { id: 'cqu', name: '重庆大学', city: '重庆', tags: ['211', 'double_first'], initials: '重', sport: ['badminton'] },
+  { id: 'xidian', name: '西安电子科技大学', city: '陕西', tags: ['211', 'double_first'], initials: '电', sport: ['badminton'] },
+  { id: 'yau', name: '延安大学', city: '陕西', tags: [], initials: '延', sport: ['badminton'] },
+  { id: 'ecjtu', name: '华东交通大学', city: '江西', tags: [], initials: '交', sport: ['badminton'] },
+  { id: 'sxnu', name: '山西师范大学', city: '山西', tags: [], initials: '师', sport: ['badminton'] },
+  { id: 'zju', name: '浙江大学', city: '浙江', tags: ['211', 'double_first'], initials: '浙', sport: ['badminton'] },
+  { id: 'xjtu', name: '西安交通大学', city: '陕西', tags: ['211', 'double_first'], initials: '交', sport: ['badminton'] },
+  { id: 'jyu', name: '嘉应学院', city: '广东', tags: [], initials: '嘉', sport: ['badminton'] },
+  { id: 'gznu', name: '贵州师范大学', city: '贵州', tags: [], initials: '黔', sport: ['badminton'] },
+  { id: 'zjnu', name: '浙江师范大学', city: '浙江', tags: [], initials: '婺', sport: ['badminton'] },
+  { id: 'dlut', name: '大连理工大学', city: '辽宁', tags: ['211', 'double_first'], initials: '连', sport: ['badminton'] },
+  { id: 'huhst', name: '湖南人文科技学院', city: '湖南', tags: [], initials: '娄', sport: ['badminton'] },
+  { id: 'nbu', name: '宁波大学', city: '浙江', tags: ['double_first'], initials: '甬', sport: ['badminton'] },
+  { id: 'sxufe', name: '山西财经大学', city: '山西', tags: [], initials: '财', sport: ['badminton'] },
+  { id: 'cwnu', name: '西华师范大学', city: '四川', tags: [], initials: '充', sport: ['badminton'] },
+  { id: 'nwnu', name: '西北师范大学', city: '甘肃', tags: [], initials: '陇', sport: ['badminton'] },
+  { id: 'ahnu', name: '安徽师范大学', city: '安徽', tags: [], initials: '皖', sport: ['badminton'] },
+  { id: 'yzu', name: '扬州大学', city: '江苏', tags: [], initials: '扬', sport: ['badminton'] },
+  { id: 'chu', name: '巢湖学院', city: '安徽', tags: [], initials: '巢', sport: ['badminton'] },
+  { id: 'lcu', name: '聊城大学', city: '山东', tags: [], initials: '聊', sport: ['badminton'] },
+  { id: 'gxu', name: '广西大学', city: '广西', tags: ['211', 'double_first'], initials: '桂', sport: ['badminton'] },
+  { id: 'sjtu', name: '上海交通大学', city: '上海', tags: ['211', 'double_first'], initials: '交', sport: ['badminton'] },
+  { id: 'xait', name: '西安工业大学', city: '陕西', tags: [], initials: '工', sport: ['badminton'] },
+  { id: 'wbu', name: '武汉商学院', city: '湖北', tags: [], initials: '商', sport: ['badminton'] },
+  { id: 'chnu', name: '淮北师范大学', city: '安徽', tags: [], initials: '淮', sport: ['badminton'] },
+  { id: 'hhu', name: '河海大学', city: '江苏', tags: ['211', 'double_first'], initials: '河', sport: ['badminton'] },
+  { id: 'tyut', name: '太原理工大学', city: '山西', tags: ['211', 'double_first'], initials: '太', sport: ['badminton'] },
+  { id: 'hnust', name: '湖南科技大学', city: '湖南', tags: [], initials: '湘', sport: ['badminton'] },
 ];
 
 const sportNames = { badminton: '羽毛球', track: '田径', football: '足球', basketball: '篮球', wushu: '武术套路', volleyball: '排球' };
@@ -1463,7 +1832,7 @@ function renderSchools() {
     const saved = isSaved(s.id);
     const stopped = sport === 'badminton' && badmintonData[s.id]?.stopped;
     const sub = label ? `<small class="${label.diff >= 0 ? 'pos' : 'neg'}">${label.name === '差距较大' ? '差距大 ' : label.name + ' '}${signed(label.diff)}</small>`
-      : reasons ? `<small class="neg">不符合条件</small>` : `<small>${offer ? '参考线' : stopped ? '已停招' : '未开设'}</small>`;
+      : reasons ? `<small class="neg">不符合条件</small>` : `<small>${offer ? '参考线' : stopped ? '已停招' : (sport === 'badminton' && badmintonData[s.id]) ? '暂无参考线' : '未开设'}</small>`;
     return `<div class="row${offer ? '' : ' is-off'}" role="button" tabindex="0" data-detail="${s.id}" aria-label="查看${s.name}详情">
       <span class="logo ${s.tags.includes('sport_univ') ? 'sport' : ''}" aria-hidden="true">${s.initials}</span>
       <div class="school-name"><h3>${highlight(s.name, search)}${tagBadges(s)}</h3><p>${highlight(s.city, search)} · ${schoolType(s)}${offer ? ` · 计划 ${offer.plan} 人` : ''}</p></div>
@@ -1625,7 +1994,7 @@ function showSchoolDetail(id) {
       <div><span>${bData ? (bData.stopped ? '计划' : `${by} 计划`) : '今年计划'}</span><b>${offer ? offer.plan : '—'}<small>人</small></b></div>
     </div>
     ${reasons ? `<div class="note">${icon('info')}<span>不符合报考条件：${reasons.map(esc).join('；')}</span></div>` : ''}
-    ${bData?.stopped ? `<div class="note">${icon('info')}<span>该校 2026、2027 年招生简章均未列羽毛球项目，已停招。</span></div>` : ''}
+    ${bData?.stopped ? `<div class="note">${icon('info')}<span>${esc(bData.stopNote || '该校 2026、2027 年招生简章均未列羽毛球项目，已停招。')}</span></div>` : ''}
     <div class="info-list">
       <div class="info-item"><span>招生项目</span><div class="sport-tags">${tags}</div></div>
       ${bData ? badmintonInfo : offer ? `
@@ -1645,7 +2014,7 @@ function noticeModal() {
     <p class="sheet-lead">这是一版可体验的原型，聚焦“输入分数 → 查看参考院校 → 整理志愿表”。</p>
     <ul class="bullets">
       <li>综合分按单招规则计算：文化分 ÷ 6 × 30% + 专项分 × 70%，保留两位小数。</li>
-      <li>羽毛球：${Object.values(badmintonData).filter(d => !d.stopped).length} 所院校的参考线取 ${BADMINTON_YEARS[0]}—${BADMINTON_YEARS[BADMINTON_YEARS.length - 1]} 年一志愿最低综合分的平均值，报考条件和计划人数取自各校最新简章（${brochureCount()} 所已更新到 ${NEXT_BROCHURE} 年，其余为 2026 年），每校详情页附原始公告链接。</li>
+      <li>羽毛球：${Object.values(badmintonData).filter(d => !d.stopped && Object.keys(d.mins).length).length} 所院校的参考线取 ${BADMINTON_YEARS[0]}—${BADMINTON_YEARS[BADMINTON_YEARS.length - 1]} 年一志愿最低综合分的平均值；另有 ${Object.values(badmintonData).filter(d => !d.stopped && !Object.keys(d.mins).length).length} 所已核对招生简章（报考条件和计划人数），录取最低分待补充、暂不生成参考线。计划人数取自各校最新简章（${brochureCount()} 所已更新到 ${NEXT_BROCHURE} 年，其余为 2026 年），每校详情页附原始公告链接。</li>
       <li>冲、稳、保依据近年参考线生成，不代表今年录取结果。</li>
       <li>分数和志愿表只保存在这台设备的浏览器中，不会上传。</li>
       <li>正式报名和志愿请以体育单招 APP、中国运动文化教育网和高校招生简章为准。</li>
@@ -2078,7 +2447,6 @@ document.addEventListener('click', event => {
 
 hydrateForm();
 renderHome();
-
 </script>
 </body>
 </html>
