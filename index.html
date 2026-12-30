@@ -1963,7 +1963,9 @@ function assess(profile) {
     if (reasons.length) ineligible.push({ school, offer, reasons });
     else items.push({ school, offer, label: classify(score, offer) });
   });
-  items.sort((a, b) => b.label.diff - a.label.diff || b.offer.plan - a.offer.plan);
+  // 组内排序（从好到差）：参考线从高到低 → 计划人数从多到少 → 院校名称拼音
+  items.sort((a, b) => b.offer.line - a.offer.line || b.offer.plan - a.offer.plan || a.school.name.localeCompare(b.school.name, 'zh-Hans-CN'));
+  ineligible.sort((a, b) => b.offer.line - a.offer.line || a.school.name.localeCompare(b.school.name, 'zh-Hans-CN'));
   return { score, items, ineligible };
 }
 
