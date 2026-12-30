@@ -670,6 +670,7 @@ body.modal-open .toast { bottom: auto; top: calc(16px + env(safe-area-inset-top,
     <main id="app">
       <!-- 选校首页 -->
       <section class="page active" data-page="assess">
+        <noscript><p style="margin:12px 16px;padding:10px 12px;border-radius:10px;background:#fff3e0;color:#8a4b00;font-size:13px">当前环境没有启用 JavaScript，页面无法计算分数。请点右上角「···」用 Safari / 浏览器打开本链接。</p></noscript>
         <div class="home-wash" aria-hidden="true"></div>
         <header class="brandbar">
           <div class="brand">
@@ -688,7 +689,7 @@ body.modal-open .toast { bottom: auto; top: calc(16px + env(safe-area-inset-top,
           <p>按单招规则算综合分，给你冲、稳、保院校参考。</p>
         </div>
 
-        <form class="card form-card" id="assessForm" novalidate>
+        <form class="card form-card" id="assessForm" novalidate onsubmit="return false">
           <div class="field">
             <span class="field-label" id="sportLabel">体育专项</span>
             <div class="chips" role="radiogroup" aria-labelledby="sportLabel">
@@ -1964,8 +1965,8 @@ function assess(profile) {
     else items.push({ school, offer, label: classify(score, offer) });
   });
   // 组内排序（从好到差）：参考线从高到低 → 计划人数从多到少 → 院校名称拼音
-  items.sort((a, b) => b.offer.line - a.offer.line || b.offer.plan - a.offer.plan || a.school.name.localeCompare(b.school.name, 'zh-Hans-CN'));
-  ineligible.sort((a, b) => b.offer.line - a.offer.line || a.school.name.localeCompare(b.school.name, 'zh-Hans-CN'));
+  items.sort((a, b) => b.offer.line - a.offer.line || b.offer.plan - a.offer.plan || a.school.name.localeCompare(b.school.name));
+  ineligible.sort((a, b) => b.offer.line - a.offer.line || a.school.name.localeCompare(b.school.name));
   return { score, items, ineligible };
 }
 
@@ -2055,6 +2056,20 @@ function setRadio(name, value) { const input = el(`#assessForm [name="${name}"][
 
 function readForm() {
   return { sport: formValue('sport'), culture: el('#culture').value.trim(), sportScore: el('#sportScore').value.trim(), level: formValue('level'), gender: formValue('gender') };
+}
+
+// 输入时存一份草稿：页面意外刷新/重载后不丢已填的分数和选项
+function saveDraft() { save('draft', readForm()); }
+function restoreDraft() {
+  if (state.profile) return;
+  const d = load('draft', null);
+  if (!d || typeof d !== 'object') return;
+  if (d.sport) setRadio('sport', d.sport);
+  if (d.level) setRadio('level', d.level);
+  if (d.gender) setRadio('gender', d.gender);
+  if (d.culture) el('#culture').value = d.culture;
+  if (d.sportScore) el('#sportScore').value = d.sportScore;
+  updatePreview();
 }
 
 function updatePreview() {
@@ -2800,7 +2815,12 @@ function feedbackDone(text, copied) {
 
 /* ============ 事件 ============ */
 el('#assessForm').addEventListener('submit', runAssessment);
-el('#assessForm').addEventListener('input', () => { updatePreview(); if (!el('#formError').hidden) clearFormError(); });
+el('#assessForm').addEventListener('input', () => { updatePreview(); saveDraft(); if (!el('#formError').hidden) clearFormError(); });
+el('#assessForm').addEventListener('change', saveDraft);
+// 任何未捕获的脚本错误都在页面上提示，避免“点了没反应”
+window.addEventListener('error', event => {
+  try { if (typeof toast === 'function' && event && event.message) toast(`页面出错：${String(event.message).slice(0, 60)}`, 'warn'); } catch { /* 忽略 */ }
+});
 el('#openNotice').addEventListener('click', noticeModal);
 el('#closeModal').addEventListener('click', closeModal);
 el('#modalBackdrop').addEventListener('click', e => { if (e.target === el('#modalBackdrop')) closeModal(); });
@@ -2895,6 +2915,7 @@ document.addEventListener('click', event => {
 });
 
 hydrateForm();
+restoreDraft();
 renderHome();
 </script>
 </body>
