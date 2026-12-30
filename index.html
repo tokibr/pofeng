@@ -694,12 +694,8 @@ body.modal-open .toast { bottom: auto; top: calc(16px + env(safe-area-inset-top,
             <span class="field-label" id="sportLabel">体育专项</span>
             <div class="chips" role="radiogroup" aria-labelledby="sportLabel">
               <label class="chip"><input type="radio" name="sport" value="badminton" checked /><span>羽毛球</span></label>
-              <label class="chip"><input type="radio" name="sport" value="track" /><span>田径</span></label>
-              <label class="chip"><input type="radio" name="sport" value="football" /><span>足球</span></label>
-              <label class="chip"><input type="radio" name="sport" value="basketball" /><span>篮球</span></label>
-              <label class="chip"><input type="radio" name="sport" value="wushu" /><span>武术套路</span></label>
-              <label class="chip"><input type="radio" name="sport" value="volleyball" /><span>排球</span></label>
             </div>
+            <p class="footnote">目前只开放羽毛球专项，其他项目数据整理中。</p>
           </div>
 
           <div class="score-grid">
@@ -751,7 +747,7 @@ body.modal-open .toast { bottom: auto; top: calc(16px + env(safe-area-inset-top,
           <svg class="icon node-arrow"><use href="#i-right"/></svg>
         </button>
 
-        <p class="disclaimer">羽毛球院校数据已按各校最新简章和 2024—2026 年录取公示核对；其他项目为演示数据。真实填报请以官方简章为准。</p>
+        <p class="disclaimer">羽毛球 119 所院校的数据已按各校最新简章和 2024—2026 年录取公示核对；其他项目整理中。真实填报请以官方简章为准。</p>
       </section>
 
       <!-- 结果页 -->
@@ -774,7 +770,7 @@ body.modal-open .toast { bottom: auto; top: calc(16px + env(safe-area-inset-top,
         </div>
 
         <div class="card spread">
-          <div class="card-title"><h3>你和各校参考线</h3><small id="spreadCaption">近年最低综合分 · 演示</small></div>
+          <div class="card-title"><h3>你和各校参考线</h3><small id="spreadCaption">近 3 年最低分均值</small></div>
           <div class="spread-track" id="spreadTrack"></div>
           <div class="spread-axis" id="spreadAxis"></div>
           <div class="spread-legend" id="spreadLegend"></div>
@@ -815,7 +811,7 @@ body.modal-open .toast { bottom: auto; top: calc(16px + env(safe-area-inset-top,
             <button type="button" class="filter" data-filter="211" aria-pressed="false">211</button>
           </div>
         </div>
-        <div class="list-caption"><span id="schoolCount">119 所院校</span><span id="schoolDataTag">演示数据</span></div>
+        <div class="list-caption"><span id="schoolCount">119 所院校</span><span id="schoolDataTag">已核对原始公告</span></div>
         <div id="schoolList" class="rows"></div>
       </section>
 
@@ -828,23 +824,12 @@ body.modal-open .toast { bottom: auto; top: calc(16px + env(safe-area-inset-top,
         <div id="wishlist" class="wish-slots"></div>
         <p class="footnote">正式志愿须在官方平台填报，这里仅用于整理思路。</p>
 
-        <div class="section-head"><h3>认证头衔</h3><span class="v2">V2 预览</span></div>
-        <button class="cert-card" type="button" id="certNotice">
-          <span class="cert-top"><span>破风认证</span><span class="cert-state">尚未开放</span></span>
-          <span class="cert-main">
-            <span class="cert-badge"><svg class="icon"><use href="#i-shield"/></svg></span>
-            <span><small>等级类头衔 · 示例</small><b>运动健将</b></span>
-          </span>
-          <span class="cert-chips"><i>一级</i><i>健将</i><i>国际健将</i><i>文武双全</i><i>双料高手</i></span>
-          <span class="cert-foot">经材料审核后展示在昵称旁<span>了解认证<svg class="icon"><use href="#i-right"/></svg></span></span>
-        </button>
-
         <div class="card menu">
           <button type="button" data-action="timeline"><span class="menu-icon"><svg class="icon"><use href="#i-calendar"/></svg></span><span class="menu-copy"><b>报考时间线</b><small>2027 关键节点</small></span><svg class="icon chev"><use href="#i-right"/></svg></button>
           <button type="button" data-action="feedback"><span class="menu-icon"><svg class="icon"><use href="#i-edit"/></svg></span><span class="menu-copy"><b>数据纠错</b><small>帮助我们做得更准</small></span><svg class="icon chev"><use href="#i-right"/></svg></button>
           <button type="button" data-action="about"><span class="menu-icon"><svg class="icon"><use href="#i-info"/></svg></span><span class="menu-copy"><b>关于破风</b><small>数据来源与使用说明</small></span><svg class="icon chev"><use href="#i-right"/></svg></button>
         </div>
-        <p class="disclaimer">破风 MVP · 羽毛球数据已核对原始公告，其他项目为演示数据，不可用于真实填报</p>
+        <p class="disclaimer">破风 MVP · 目前只开放羽毛球专项，数据已核对原始公告；填报请以官方简章为准</p>
       </section>
     </main>
 
@@ -1844,6 +1829,7 @@ const schools = [
 
 const sportNames = { badminton: '羽毛球', track: '田径', football: '足球', basketball: '篮球', wushu: '武术套路', volleyball: '排球' };
 const VERIFIED_SPORTS = ['badminton'];
+const ENABLED_SPORTS = ['badminton']; // 砍版只开放羽毛球，其他项目数据整理中
 const levelNames = { L2: '二级', L1: '一级', MASTER: '健将' };
 const levelFull = { L2: '二级运动员', L1: '一级运动员', MASTER: '运动健将' };
 const genderNames = { any: '不限', male: '男子计划', female: '女子计划' };
@@ -1858,6 +1844,8 @@ const timeline = [
 ];
 
 const state = { profile: load('profile', null), wishlist: load('wishlist', []), result: null, resultLabel: 'SAFE', schoolFilter: 'all' };
+if (state.profile && !ENABLED_SPORTS.includes(state.profile.sport)) state.profile = null; // 砍版：旧档案里其他专项作废
+state.wishlist = (state.wishlist || []).filter(item => item && ENABLED_SPORTS.includes(item.sport));
 
 /* ============ 业务规则（未改动） ============ */
 function load(key, fallback) { try { return JSON.parse(localStorage.getItem(`tilu_${key}`)) ?? fallback; } catch { return fallback; } }
@@ -2319,7 +2307,7 @@ function profileEditor(p) {
       <label class="score-field" for="pCulture"><span class="field-label">文化分</span><span class="score-box"><input id="pCulture" name="culture" type="number" min="0" max="600" step="1" inputmode="numeric" placeholder="输入" autocomplete="off" value="${esc(p.culture)}" /><em>/ 600</em></span></label>
       <label class="score-field" for="pSportScore"><span class="field-label">专项分</span><span class="score-box"><input id="pSportScore" name="sportScore" type="number" min="0" max="100" step="0.01" inputmode="decimal" placeholder="输入" autocomplete="off" value="${esc(p.sportScore)}" /><em>/ 100</em></span></label>
     </div>
-    <div class="field"><span class="field-label" id="pSportLabel">体育专项</span><div class="chips" role="radiogroup" aria-labelledby="pSportLabel">${radios('sport', Object.entries(sportNames), ' class="chip"')}</div></div>
+    <div class="field"><span class="field-label" id="pSportLabel">体育专项</span><div class="chips" role="radiogroup" aria-labelledby="pSportLabel">${radios('sport', Object.entries(sportNames).filter(([k]) => ENABLED_SPORTS.includes(k)), ' class="chip"')}</div></div>
     <div class="field"><span class="field-label" id="pLevelLabel">运动等级</span><div class="seg" role="radiogroup" aria-labelledby="pLevelLabel">${radios('level', Object.entries(levelFull))}</div></div>
     <div class="field"><span class="field-label" id="pGenderLabel">性别</span><div class="seg" role="radiogroup" aria-labelledby="pGenderLabel">${radios('gender', genderOptions)}</div></div>
     <p class="form-error" id="profileError" role="alert" hidden></p>
@@ -2430,7 +2418,8 @@ function showSchoolDetail(id) {
   const offer = offerFor(school, sport, gender);
   const bData = sport === 'badminton' ? badmintonData[school.id] : null;
   const offers = !mySport || school.sport.includes(mySport);
-  const tags = school.sport.length ? school.sport.map(s => `<i class="${s === sport ? 'mine' : ''}">${sportNames[s]}</i>`).join('') : '<i>暂无</i>';
+  const sportTags = school.sport.filter(s => ENABLED_SPORTS.includes(s));
+  const tags = sportTags.length ? sportTags.map(s => `<i class="${s === sport ? 'mine' : ''}">${sportNames[s]}</i>`).join('') : '<i>暂无</i>';
   const genderLabel = { male: '男', female: '女', any: '不限' };
   const history = bData ? BADMINTON_YEARS.map(year => {
     const m = bData.mins[year];
@@ -2483,7 +2472,7 @@ function noticeModal() {
       <li>分数和志愿表只保存在这台设备的浏览器中，不会上传。</li>
       <li>正式报名和志愿请以体育单招 APP、中国运动文化教育网和高校招生简章为准。</li>
     </ul>
-    <div class="note">${icon('info')}<span>田径、足球、篮球、武术套路、排球目前仍是演示数据，不能用于真实填报。</span></div>
+    <div class="note">${icon('info')}<span>目前只开放羽毛球专项（${Object.values(badmintonData).filter(d => !d.stopped).length} 所院校在招）；田径、足球、篮球、武术套路、排球的数据还在整理，暂未开放。</span></div>
     <button type="button" class="btn-primary" id="modalGotIt"><span>知道了</span><i>${icon('check')}</i></button>`);
 }
 
@@ -2752,7 +2741,7 @@ function feedbackModal(schoolId = '') {
         <select id="fbSchool" class="fb-input">${option('', '不针对某所学校', !schoolId)}${schools.map(s => option(s.id, s.name, s.id === schoolId)).join('')}</select></label>
       <div class="fb-grid">
         <label class="fb-field" for="fbSport"><span class="field-label">项目</span>
-          <select id="fbSport" class="fb-input">${Object.entries(sportNames).map(([k, v]) => option(k, v, k === sport)).join('')}</select></label>
+          <select id="fbSport" class="fb-input">${Object.entries(sportNames).filter(([k]) => ENABLED_SPORTS.includes(k)).map(([k, v]) => option(k, v, k === sport)).join('')}</select></label>
         <label class="fb-field" for="fbYear"><span class="field-label">年份</span>
           <select id="fbYear" class="fb-input">${FEEDBACK_YEARS.map(y => option(y, `${y} 年`, false)).join('')}${option('', '不确定', true)}</select></label>
       </div>
@@ -2830,7 +2819,6 @@ document.addEventListener('keydown', e => {
 });
 el('#schoolSearch').addEventListener('input', renderSchools);
 el('#clearSearch').addEventListener('click', () => { el('#schoolSearch').value = ''; renderSchools(); el('#schoolSearch').focus(); });
-el('#certNotice').addEventListener('click', certificationModal);
 el('#shareResult').addEventListener('click', shareModal);
 // 弹层里的分享选项和纠错表单（内容每次重绘，事件绑在容器上）
 const modalContent = el('#modalContent');
